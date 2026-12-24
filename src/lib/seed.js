@@ -29,7 +29,7 @@ export function buildProducts() {
 export const SEED_CATEGORIES = CATEGORIES.map((c, i) => ({ ...c, order: i }));
 
 export const SEED_OFFERS = [
-  { id: 'of-week', name: 'This week only', type: 'percent', value: 20, scope: 'product', targets: ['p-rain-jacket', 'p-quilted-jacket', 'p-pullover-hoodie', 'p-full-length-leggings', 'p-cotton-trousers'], season: '', active: true, weekly: true },
+  { id: 'of-week', name: 'This week only', type: 'percent', value: 20, scope: 'product', targets: ['p-rain-jacket', 'p-lace-midi-skirt', 'p-ladies-pullover-hoodie', 'p-full-length-leggings', 'p-cargo-trousers', 'p-wide-leg-trousers'], season: '', active: true, weekly: true },
   { id: 'of-xmas', name: 'Christmas week', type: 'percent', value: 15, scope: 'category', targets: ['outer'], season: 'christmas', active: true },
   { id: 'of-school', name: 'New term', type: 'percent', value: 10, scope: 'category', targets: ['tshirts'], season: 'school', active: true },
   { id: 'of-eid', name: 'Eid collection', type: 'percent', value: 10, scope: 'category', targets: ['tops', 'outer'], season: 'eid', active: true },

@@ -1,7 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
 import { useMemo, useRef, useState } from 'react';
-import { Plus, Search, X, Box, Trash2, Eye, ImagePlus, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Plus, Search, X, Box, Trash2, Eye, ImagePlus, Loader2, CheckCircle2, AlertTriangle, Palette } from 'lucide-react';
 import { Drawer, Field } from '@/components/ui';
 import { PageHead, Toggle, Th, Td } from '@/components/admin/ui';
 import { useStore, totalStock, uid } from '@/lib/store';
@@ -9,6 +9,7 @@ import { DEPTS, kebab } from '@/data/catalogue.mjs';
 import { CHARTS } from '@/lib/sizing';
 import { rs, cls } from '@/lib/format';
 import { makeCutout } from '@/lib/cutout';
+import { dyeCutout } from '@/lib/garment';
 
 const Viewer3D = dynamic(() => import('@/components/three/Viewer3D'), { ssr: false });
 // shrink a photo in the browser before keeping it
@@ -36,7 +37,19 @@ function Photo({ label, value, onChange, state }) {
   );
 }
 // the garment as the 3D view will use it, on a chequered ground so the removed background is plain to see
-const Cut = ({ src }) => <span className="block h-[112px] w-[90px] overflow-hidden border border-line" style={{ background: 'repeating-conic-gradient(#e9e9e9 0% 25%, #fff 0% 50%) 0 0 / 14px 14px' }}><img src={src} alt="The garment cut out of its photo" className="h-full w-full object-contain" /></span>;
+function Cut({ src, label, state, onPick }) {
+  const ref = useRef(null); const toast = useStore((s) => s.toast);
+  return (
+    <span className="relative block">
+      <button type="button" onClick={() => ref.current?.click()} title={`Use a photo of the garment on its own for the 3D ${label.toLowerCase()}`} className="relative block h-[112px] w-[90px] overflow-hidden border border-line hover:border-ink" style={{ background: 'repeating-conic-gradient(#e9e9e9 0% 25%, #fff 0% 50%) 0 0 / 14px 14px' }}>
+        {src ? <img src={src} alt="The garment cut out of its photo" className="h-full w-full object-contain" /> : <span className="grid h-full place-items-center"><ImagePlus className="h-6 w-6 text-mute" /></span>}
+        <span className="absolute inset-x-0 bottom-0 bg-ink/80 py-0.5 text-center text-[11px] font-medium text-paper">3D {label.toLowerCase()}</span>
+        {state === 'working' && <span className="absolute inset-0 grid place-items-center bg-paper/70"><Loader2 className="h-5 w-5 animate-spin" /></span>}
+      </button>
+      <input ref={ref} type="file" accept="image/*" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; try { onPick(await toDataUrl(f)); } catch (err) { toast(err.message, 'err'); } }} />
+    </span>
+  );
+}
 
 function Editor({ draft, setDraft, onClose }) {
   const categories = useStore((s) => s.categories), saveProduct = useStore((s) => s.saveProduct), deleteProduct = useStore((s) => s.deleteProduct), toast = useStore((s) => s.toast);
@@ -46,6 +59,7 @@ function Editor({ draft, setDraft, onClose }) {
   const stockOf = (color, size) => p.variants.find((v) => v.color === color && v.size === size)?.stock ?? 0;
   const setStock = (color, size, n) => { const ex = p.variants.find((v) => v.color === color && v.size === size); const val = Math.max(0, parseInt(n, 10) || 0); set({ variants: ex ? p.variants.map((v) => (v === ex ? { ...v, stock: val } : v)) : [...p.variants, { id: `${p.id}.${kebab(color)}.${kebab(size) || 'one'}.${uid()}`, color, size, stock: val, sku: `${p.categoryId.slice(0, 3).toUpperCase()}-${String(Math.floor(Math.random() * 9000) + 1000)}`, barcode: '' }] }); };
   const [cutState, setCutState] = useState({}); // "<row>:<side>" → working | ok | fail
+  const useDraft = useRef(p); useDraft.current = p;
   // a new photo: keep it, then cut the garment out of it for the 3D view (done here, once, so shoppers never wait for it)
   const setPhoto = async (i, side, url) => {
     setColor(i, { [side]: url, ...(side !== 'alt' && { cut: { front: '', back: '', ...p.colors[i].cut, [side]: '' } }) });
@@ -55,7 +69,30 @@ function Editor({ draft, setDraft, onClose }) {
     setDraft((d) => (d && d.id === p.id && d.colors[i]?.[side] === url ? { ...d, colors: d.colors.map((c, j) => (j === i ? { ...c, cut: { front: '', back: '', ...c.cut, [side]: cut?.url || '' }, ...(side === 'front' && cut?.hex && c.hex === '#888888' && { hex: cut.hex }) } : c)) } : d));
     setCutState((c) => ({ ...c, [k]: cut ? 'ok' : 'fail' }));
   };
-  const setColor = (i, patch) => { const old = p.colors[i].name; const colors = p.colors.map((c, j) => (j === i ? { ...c, ...patch } : c)); set({ colors, variants: patch.name != null && patch.name !== old ? p.variants.map((v) => (v.color === old ? { ...v, color: patch.name } : v)) : p.variants }); };
+  // a photo of the garment on its own, used for the 3D view only (the shop photos stay as they are)
+  const set3D = async (i, side, url) => {
+    const k = `${i}:${side}`; setCutState((c) => ({ ...c, [k]: 'working' }));
+    let cut = null; try { cut = await makeCutout(url, 760); } catch { cut = null; }
+    if (cut) setDraft((d) => (d && d.id === p.id && d.colors[i] ? { ...d, colors: d.colors.map((c, j) => (j === i ? { ...c, from: '', front: c.front || cut.url, cut: { front: '', back: '', ...c.cut, [side]: cut.url }, ...(side === 'front' && cut.hex && c.hex === '#888888' && { hex: cut.hex }) } : c)) } : d));
+    else toast('We could not tell the garment from the background in that photo.', 'err');
+    setCutState((c) => ({ ...c, [k]: cut ? 'ok' : 'fail' }));
+  };
+  // another colour of the same garment without new photos: the cut-outs are dyed, folds and prints stay as photographed
+  const dyeTimer = useRef(null);
+  const dye = (i, hex, fromName) => {
+    clearTimeout(dyeTimer.current);
+    dyeTimer.current = setTimeout(async () => {
+      const base = (useDraft.current?.colors || []).find((c) => c.name === fromName); if (!base?.cut?.front) return;
+      setCutState((c) => ({ ...c, [`${i}:front`]: 'working' }));
+      try {
+        const front = await dyeCutout(base.cut.front, hex), back = base.cut.back ? await dyeCutout(base.cut.back, hex) : '';
+        setDraft((d) => (d && d.id === p.id && d.colors[i]?.from === fromName && d.colors[i].hex === hex ? { ...d, colors: d.colors.map((c, j) => (j === i ? { ...c, front, back: '', alt: '', cut: { front, back } } : c)) } : d));
+        setCutState((c) => ({ ...c, [`${i}:front`]: 'ok' }));
+      } catch { setCutState((c) => ({ ...c, [`${i}:front`]: 'fail' })); }
+    }, 350);
+  };
+  const addDyed = (i) => { const base = p.colors[i], n = p.colors.length, hex = '#1f4e9c'; set({ colors: [...p.colors, { name: `Colour ${n + 1}`, hex, from: base.name, front: '', back: '', alt: '', cut: { front: '', back: '' } }] }); setPreview(n); dye(n, hex, base.name); };
+  const setColor = (i, patch) => { const old = p.colors[i].name; const colors = p.colors.map((c, j) => (j === i ? { ...c, ...patch } : patch.name != null && c.from === old ? { ...c, from: patch.name } : c)); set({ colors, variants: patch.name != null && patch.name !== old ? p.variants.map((v) => (v.color === old ? { ...v, color: patch.name } : v)) : p.variants }); };
   const save = () => {
     if (p.name.trim().length < 2) return toast('Give the product a name.', 'err');
     if (!(p.price > 0)) return toast('Set a price.', 'err');
@@ -89,25 +126,26 @@ function Editor({ draft, setDraft, onClose }) {
         </div>
 
         <h3 className="mt-6 text-[15px] font-semibold">Colours and photos</h3>
-        <p className="text-[13px] text-mute">Upload the photos you already take for the shop: on a model, on a mannequin, on a hanger or laid flat. One front photo per colour is enough. Add a back photo and the 3D view shows the real back.</p>
+        <p className="text-[13px] text-mute">Upload the photos you take for the shop. For the 3D view the garment should be <b className="font-semibold text-ink">on its own</b>: laid flat, on a hanger or on a mannequin, once from the front and once from the back. If your shop photos have a model in them, add garment-only photos in the two 3D boxes; the model photos stay in the gallery.</p>
         <ul className="mt-3 grid gap-3">
           {p.colors.map((c, i) => { const st = cutState[`${i}:front`], stB = cutState[`${i}:back`]; const working = st === 'working' || stB === 'working'; return (
             <li key={i} className="border border-line p-3">
               <div className="flex flex-wrap items-start gap-3">
-                <Photo label="Front" value={c.front} state={st} onChange={(v) => setPhoto(i, 'front', v)} /><Photo label="Back" value={c.back} state={stB} onChange={(v) => setPhoto(i, 'back', v)} /><Photo label="Extra" value={c.alt} onChange={(v) => setPhoto(i, 'alt', v)} />
+                <Photo label="Front" value={c.from ? '' : c.front} state={c.from ? undefined : st} onChange={(v) => { if (c.from) setColor(i, { from: '' }); setPhoto(i, 'front', v); }} /><Photo label="Back" value={c.back} state={c.from ? undefined : stB} onChange={(v) => setPhoto(i, 'back', v)} /><Photo label="Extra" value={c.alt} onChange={(v) => setPhoto(i, 'alt', v)} />
                 <div className="grid min-w-[200px] flex-1 gap-2">
-                  <div className="flex items-end gap-2"><Field label="Colour name" className="min-w-0 flex-1"><input className="field py-2" value={c.name} onChange={(e) => setColor(i, { name: e.target.value })} /></Field><label className="block"><span className="label">Swatch</span><input type="color" value={c.hex} onChange={(e) => setColor(i, { hex: e.target.value })} className="h-[42px] w-14 cursor-pointer border border-line bg-paper p-1" /></label></div>
-                  <div className="flex items-center gap-2"><button type="button" onClick={() => setPreview(i)} className={cls('btn min-h-[38px] border px-3 text-[13px]', preview === i ? 'border-ink bg-ink text-paper' : 'border-line')}><Eye className="h-4 w-4" />Preview in 3D</button>{p.colors.length > 1 && <button type="button" onClick={() => { set({ colors: p.colors.filter((_, j) => j !== i), variants: p.variants.filter((v) => v.color !== c.name) }); setPreview(0); setCutState({}); }} className="btn min-h-[38px] px-2 text-[13px] text-mute hover:text-alert"><Trash2 className="h-4 w-4" />Remove colour</button>}</div>
+                  <div className="flex items-end gap-2"><Field label="Colour name" className="min-w-0 flex-1"><input className="field py-2" value={c.name} onChange={(e) => setColor(i, { name: e.target.value })} /></Field><label className="block"><span className="label">{c.from ? 'Dye to' : 'Swatch'}</span><input type="color" value={c.hex} onChange={(e) => { setColor(i, { hex: e.target.value }); if (c.from) dye(i, e.target.value, c.from); }} className="h-[42px] w-14 cursor-pointer border border-line bg-paper p-1" /></label></div>
+                  <div className="flex flex-wrap items-center gap-2"><button type="button" onClick={() => setPreview(i)} className={cls('btn min-h-[38px] border px-3 text-[13px]', preview === i ? 'border-ink bg-ink text-paper' : 'border-line')}><Eye className="h-4 w-4" />Preview in 3D</button>{p.colors.length > 1 && <button type="button" onClick={() => { set({ colors: p.colors.filter((_, j) => j !== i).map((x) => (x.from === c.name ? { ...x, from: '' } : x)), variants: p.variants.filter((v) => v.color !== c.name) }); setPreview(0); setCutState({}); }} className="btn min-h-[38px] px-2 text-[13px] text-mute hover:text-alert"><Trash2 className="h-4 w-4" />Remove colour</button>}</div>
                 </div>
               </div>
-              {(c.front || working) && p.model3d.mode !== 'panel' && <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3">
-                {c.cut?.front && <Cut src={c.cut.front} />}{c.cut?.back && <Cut src={c.cut.back} />}
-                <p className="min-w-[200px] flex-1 text-[13px]" role="status">
-                  {working ? <span className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />Cutting the garment out of the photo for the 3D view. The first photo takes a little longer.</span>
-                    : c.cut?.front ? <span className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-live" /><span>Ready for 3D. This is the shape the 3D view is built from{c.back && !c.cut?.back ? ', front only: the back photo could not be cut out cleanly.' : '.'}</span></span>
-                    : st === 'fail' ? <span className="flex items-start gap-2"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-alert" /><span>We could not tell the garment from the background in this photo. The photo is still shown on the shop. For 3D, try one where the whole garment is in view against a plainer background.</span></span>
-                    : <span className="text-mute">The 3D view will work this photo out when a shopper opens it. <button type="button" className="link text-ink" onClick={() => setPhoto(i, 'front', c.front)}>Prepare it now</button></span>}
-                </p>
+              {p.model3d.mode !== 'panel' && <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3">
+                <Cut src={c.cut?.front} label="Front" state={st} onPick={(v) => set3D(i, 'front', v)} /><Cut src={c.cut?.back} label="Back" state={stB} onPick={(v) => set3D(i, 'back', v)} />
+                <div className="min-w-[200px] flex-1 text-[13px]" role="status">
+                  {working ? <p className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />{c.from ? 'Dyeing the garment to this colour.' : 'Cutting the garment out of the photo for the 3D view. The first photo takes a little longer.'}</p>
+                    : c.cut?.front ? <p className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-live" /><span>{c.from ? `Dyed from “${c.from}”. Folds, prints and trims stay as photographed. Change the “Dye to” colour and it is dyed again.` : c.cut.back ? 'Ready for 3D, front and back. These two pictures are what the 3D view is built from: check that only the garment shows.' : 'Ready for 3D from the front. Add a back photo and it turns all the way round.'}</span></p>
+                    : st === 'fail' ? <p className="flex items-start gap-2"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-alert" /><span>We could not tell the garment from the background in this photo. The photo is still shown on the shop. For 3D, try one where the whole garment is in view against a plainer background.</span></p>
+                    : <p className="text-mute">{c.front ? <>The 3D shape has not been made yet. <button type="button" className="link text-ink" onClick={() => setPhoto(i, 'front', c.front)}>Make it now</button></> : 'Add a front photo, or a garment-only photo in the 3D boxes.'}</p>}
+                  {c.cut?.front && !c.from && !working && <button type="button" className="link mt-2 flex items-center gap-1.5 font-medium text-ink" onClick={() => addDyed(i)}><Palette className="h-4 w-4" />Add this garment in another colour, without new photos</button>}
+                </div>
               </div>}
             </li>); })}
         </ul>

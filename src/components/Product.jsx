@@ -21,13 +21,13 @@ export function ProductCard({ product }) {
   const pr = usePrice(product); const hydrated = useHydrated();
   const wished = useStore((s) => s.wishlist.includes(product.id)), toggleWish = useStore((s) => s.toggleWish), ui = useStore((s) => s.ui);
   const [ci, setCi] = useState(0); const c = product.colors[ci] || product.colors[0];
-  const stock = totalStock(product); const isNew = product.tags.includes('new'); const second = c.alt || c.back;
+  const stock = totalStock(product); const isNew = product.tags.includes('new'); const second = c.cut?.front || c.back || c.alt, cut = !!c.cut?.front;
   return (
     <article className="group relative text-center">
       <div className="relative overflow-hidden">
         <Link href={`/product/${product.slug}${ci ? `?colour=${encodeURIComponent(c.name)}` : ''}`} className={cls('studio relative block aspect-[4/5]', product.fit === 'bottom' && 'bottom')} aria-label={product.name}>
           <img src={c.front} alt={`${product.name}, ${c.name}`} loading="lazy" className={cls('absolute inset-0 h-full w-full transition-all duration-500 group-hover:scale-[1.03]', second && 'lg:group-hover:opacity-0')} />
-          {second && <img src={second} alt="" loading="lazy" className="absolute inset-0 hidden h-full w-full opacity-0 transition-opacity duration-500 lg:block lg:group-hover:opacity-100" />}
+          {second && <span className="absolute inset-0 hidden bg-[#f4f4f4] opacity-0 transition-opacity duration-500 lg:block lg:group-hover:opacity-100"><img src={second} alt="" loading="lazy" className={cls('h-full w-full', cut && '!object-contain p-7')} /></span>}
         </Link>
         <span className="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1">
           {hydrated && pr.pct > 0 && <SwingTag>-{pr.pct}%</SwingTag>}
@@ -95,7 +95,7 @@ export function FitAdvisor({ product, color, onPick }) {
 }
 
 // ---------- colour, size, stock, add to bag ----------
-export function BuyBox({ product, color, setColor, size, setSize, imgRef, compact = false }) {
+export function BuyBox({ product, color, setColor, size, setSize, imgRef, compact = false, guide = false }) {
   const router = useRouter();
   const addToCart = useStore((s) => s.addToCart), toast = useStore((s) => s.toast), ui = useStore((s) => s.ui), fit = useStore((s) => s.fit);
   const hydrated = useHydrated();
@@ -110,7 +110,7 @@ export function BuyBox({ product, color, setColor, size, setSize, imgRef, compac
   const add = (buyNow) => {
     if (!variant || stock <= 0) return;
     if (!addToCart(product.id, variant.id, qty)) return;
-    flyToBag(colorOf(product, color).front, imgRef?.current);
+    flyToBag(colorOf(product, color).cut?.front || colorOf(product, color).front, imgRef?.current);
     ui({ quick: null });
     if (buyNow) router.push('/checkout'); else { toast(`${product.name} is in your bag`); setTimeout(() => ui({ cartOpen: true }), 700); }
   };
@@ -136,6 +136,7 @@ export function BuyBox({ product, color, setColor, size, setSize, imgRef, compac
               </button>); })}
           </div>
           <AnimatePresence initial={false}>{advisor && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden"><div className="pt-3"><FitAdvisor product={product} color={color} onPick={(s) => { setSize(s); setAdvisor(false); }} /></div></motion.div>}</AnimatePresence>
+          {guide && product.chart && <div className="mt-4 border border-line p-3"><SizeTable chartId={product.chart} active={size} yours={rec?.size} sizes={product.sizes} compact onPick={(s) => { if ((variantOf(product, color, s)?.stock ?? 0) > 0) setSize(s); else toast(`${s} is sold out in ${color}`, 'err'); }} /></div>}
         </div>
       )}
       <div className={cls('flex min-h-[26px] flex-wrap items-center gap-x-3 gap-y-1 text-[15px] transition-colors', pulse && 'text-live')} aria-live="polite">
@@ -205,15 +206,28 @@ export function MatchWith({ product, color }) {
     </section>
   );
 }
-export const SizeTable = ({ chartId }) => {
-  const c = CHARTS[chartId]; if (!c) return null; const extra = c.rows[0].waist;
+// The size chart. With `active` it marks the chosen size, and `onPick` lets a row be chosen.
+export const SizeTable = ({ chartId, active, onPick, yours, sizes, compact = false }) => {
+  const unit = useStore((s) => s.unit) || 'cm', ui = useStore((s) => s.ui);
+  const c = CHARTS[chartId]; if (!c) return null; const extra = !compact && c.rows[0].waist;
+  const f = (cm) => (unit === 'in' ? inch(cm) : cm);
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[420px] border-collapse text-left text-[15px] tabnum">
-        <thead><tr className="border-b border-line text-[13px]"><th className="py-2 pr-3">Size</th><th className="py-2 pr-3">{c.measure === 'height' ? 'Height' : `Your ${c.gLabel.toLowerCase()}`}</th>{extra && <><th className="py-2 pr-3">Waist</th><th className="py-2 pr-3">Hip</th></>}{c.rows[0].g > 0 && <th className="py-2 pr-3">Garment {c.gLabel.toLowerCase()}</th>}{c.rows[0].len > 0 && <th className="py-2">Length</th>}</tr></thead>
-        <tbody>{c.rows.map((r) => <tr key={r.size} className="border-b border-line"><td className="py-2 pr-3 font-semibold">{r.size}</td><td className="py-2 pr-3">{r.lo}–{r.hi} cm <span className="text-mute">({inch(r.lo)}–{inch(r.hi)} in)</span></td>{extra && <><td className="py-2 pr-3">{r.waist[0]}–{r.waist[1]} cm</td><td className="py-2 pr-3">{r.hip[0]}–{r.hip[1]} cm</td></>}{r.g > 0 && <td className="py-2 pr-3">{r.g} cm</td>}{r.len > 0 && <td className="py-2">{r.len} cm</td>}</tr>)}</tbody>
-      </table>
-      {c.note && <p className="mt-2 text-[13px] text-mute">{c.note}</p>}
+    <div>
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <p className="text-[13px] font-semibold">{compact ? 'Size guide' : c.title}</p>
+        <div className="flex overflow-hidden rounded-full border border-line text-[12px] font-medium" role="group" aria-label="Units">{['cm', 'in'].map((u) => <button key={u} type="button" onClick={() => ui({ unit: u })} aria-pressed={unit === u} className={cls('px-3 py-1', unit === u ? 'bg-ink text-paper' : 'hover:bg-chalk')}>{u}</button>)}</div>
+      </div>
+      <div className="overflow-x-auto">
+        <table className={cls('w-full border-collapse text-left tabnum', compact ? 'text-[13px]' : 'min-w-[420px] text-[15px]')}>
+          <thead><tr className="border-b border-line text-[12px] text-mute"><th className="py-1.5 pr-3 font-medium">Size</th>{c.rows[0].g > 0 && <th className="py-1.5 pr-3 font-medium">Garment {c.gLabel.toLowerCase()}</th>}{c.rows[0].len > 0 && <th className="py-1.5 pr-3 font-medium">Length</th>}<th className="py-1.5 pr-3 font-medium">{c.measure === 'height' ? 'Height' : `Fits ${c.measure === 'waist' ? 'waist' : c.gLabel.toLowerCase()}`}</th>{extra && <><th className="py-1.5 pr-3 font-medium">Waist</th><th className="py-1.5 font-medium">Hip</th></>}</tr></thead>
+          <tbody>{c.rows.filter((r) => !sizes?.length || sizes.includes(r.size)).map((r) => { const on = r.size === active; return (
+            <tr key={r.size} onClick={onPick ? () => onPick(r.size) : undefined} className={cls('border-b border-line', onPick && 'cursor-pointer', on ? 'bg-ink text-paper' : onPick && 'hover:bg-chalk')}>
+              <td className="py-1.5 pl-2 pr-3 font-semibold">{r.size}{yours === r.size && <span className={cls('ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-medium', on ? 'bg-paper text-ink' : 'bg-tag text-tag-ink')}>yours</span>}</td>
+              {r.g > 0 && <td className="py-1.5 pr-3">{f(r.g)}</td>}{r.len > 0 && <td className="py-1.5 pr-3">{f(r.len)}</td>}<td className="py-1.5 pr-3">{f(r.lo)}–{f(r.hi)}</td>{extra && <><td className="py-1.5 pr-3">{f(r.waist[0])}–{f(r.waist[1])}</td><td className="py-1.5">{f(r.hip[0])}–{f(r.hip[1])}</td></>}
+            </tr>); })}</tbody>
+        </table>
+      </div>
+      <p className="mt-1.5 text-[12px] text-mute">All in {unit === 'in' ? 'inches' : 'centimetres'}. Garment {c.gLabel.toLowerCase()} is measured all the way round.{c.note ? ` ${c.note}` : ''}</p>
     </div>
   );
 };

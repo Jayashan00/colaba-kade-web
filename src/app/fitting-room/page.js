@@ -16,7 +16,7 @@ import { rs, cls } from '@/lib/format';
 const GarmentStage = dynamic(() => import('@/components/three/GarmentStage'), { ssr: false });
 const SAY = { 'Classic pair': 'Light against dark. It always works.', 'Tone on tone': 'Two shades from the same family. Calm and put together.', 'Easy match': 'One of these is a neutral, so the pair is safe.', 'Very close shades': 'Almost the same colour, which can read as a uniform.', 'Bold contrast': 'Opposite colours. Loud, and it can look great.', Colourful: 'Two strong colours. Good for a party.', 'A loud mix': 'These two fight each other. Try one of the colours below.' };
 const WHO = [['women', 'Women'], ['men', 'Men'], ['kids', 'Kids']];
-import { sourceOf } from '@/components/three/Viewer3D';
+import { sourceOf, sizeStretch } from '@/components/three/Viewer3D';
 
 function Piece({ label, list, sel, onSel, who, fit }) {
   const offers = useStore((s) => s.offers); const season = useSeason();
@@ -27,7 +27,7 @@ function Piece({ label, list, sel, onSel, who, fit }) {
     <div className="border-t border-line pt-4">
       <div className="flex items-baseline justify-between"><h2 className="text-[18px] font-semibold">{label}</h2><Link href={`/product/${p.slug}?colour=${encodeURIComponent(sel.color)}`} className="link text-[13px]">Details</Link></div>
       <ul className="no-scrollbar -mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1">
-        {list.map((x) => <li key={x.id} className="shrink-0"><button type="button" onClick={() => { const c = firstColor(x); onSel({ id: x.id, color: c, size: firstSize(x, c, x.chart ? recommend(x.chart, { ...(fit?.[who] || {}), who })?.size : '') }); }} aria-pressed={x.id === p.id} aria-label={x.name} title={x.name} className={cls('block h-[96px] w-[76px] overflow-hidden border-2 bg-chalk transition-colors', x.id === p.id ? 'border-ink' : 'border-transparent hover:border-line')}><img src={x.colors[0].front} alt="" className={cls('h-full w-full object-cover', x.fit === 'bottom' ? 'object-bottom' : 'object-top')} /></button></li>)}
+        {list.map((x) => <li key={x.id} className="shrink-0"><button type="button" onClick={() => { const c = firstColor(x); onSel({ id: x.id, color: c, size: firstSize(x, c, x.chart ? recommend(x.chart, { ...(fit?.[who] || {}), who })?.size : '') }); }} aria-pressed={x.id === p.id} aria-label={x.name} title={x.name} className={cls('block h-[96px] w-[76px] overflow-hidden border-2 bg-chalk transition-colors', x.id === p.id ? 'border-ink' : 'border-transparent hover:border-line')}><img src={x.colors[0].cut?.front || x.colors[0].front} alt="" className="h-full w-full object-contain p-1.5" /></button></li>)}
       </ul>
       <p className="mt-3 flex items-baseline justify-between gap-3"><span className="font-semibold">{p.name}</span><span className="shrink-0 font-semibold tabnum">{rs(priceOf(p, offers, season?.id).price)}</span></p>
       <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -47,7 +47,7 @@ export default function FittingRoom() {
   const season = useSeason(); const hydrated = useHydrated(); const small = useMedia('(max-width: 640px)');
   const [who, setWho] = useState('men'); const [mode, setMode] = useState('pair');
   const [top, setTop] = useState(null), [bottom, setBottom] = useState(null), [dress, setDress] = useState(null);
-  const [status, setStatus] = useState('loading'); const [auto, setAuto] = useState(true); const [view, setView] = useState('front'); const [gl, setGl] = useState(true);
+  const [status, setStatus] = useState('loading'); const [auto, setAuto] = useState(true); const [view, setView] = useState('front'); const [snap, setSnap] = useState(0); const [gl, setGl] = useState(true);
   useEffect(() => { setGl(hasWebGL()); }, []);
   const pool = useMemo(() => { const ok = (p) => p.published && p.model3d?.enabled && p.dept === who; return { tops: products.filter((p) => ok(p) && p.fit === 'top'), bottoms: products.filter((p) => ok(p) && p.fit === 'bottom'), dresses: products.filter((p) => ok(p) && p.fit === 'dress') }; }, [products, who]);
   const whos = useMemo(() => WHO.filter(([id]) => products.some((p) => p.published && p.model3d?.enabled && p.dept === id && p.fit)), [products]);
@@ -59,12 +59,13 @@ export default function FittingRoom() {
   const wearing = mode === 'dress' ? [[dp, dress]] : [[tp, top], [bp, bottom]];
   const pieces = wearing.filter(([p]) => p);
 
-  // the two pieces stand side by side and turn together; heights follow how much of the body each photograph shows
+  // The outfit as it is worn: the top above, the bottom below, overlapping at the waist, each stretched to its chosen size.
   const items = useMemo(() => {
-    if (mode === 'dress' && dp) return [{ id: 'dress', ...sourceOf(dp, colorOf(dp, dress.color)), h: 2.3, y: 0 }];
+    const piece = (id, p, sel, extra) => { const { sx, sy } = sizeStretch(p.chart, sel.size); return { id, ...sourceOf(p, colorOf(p, sel.color)), sx, sy, ...extra }; };
+    if (mode === 'dress' && dp) return [piece('dress', dp, dress, { fit: { w: 1.6, h: 2.5 } })];
     const out = [];
-    if (tp && top) out.push({ id: 'top', ...sourceOf(tp, colorOf(tp, top.color)), h: 1.93, x: bp ? -0.78 : 0, y: 0 });
-    if (bp && bottom) out.push({ id: 'bottom', ...sourceOf(bp, colorOf(bp, bottom.color)), h: 2.13, x: tp ? 0.78 : 0, y: -0.02 });
+    if (bp && bottom) out.push(piece('bottom', bp, bottom, tp ? { fit: { w: 0.98, h: 1.8 }, anchor: 'top', y: 0.3 } : { fit: { w: 1.5, h: 2.4 } }));
+    if (tp && top) out.push(piece('top', tp, top, bp ? { fit: { w: 1.5, h: 1.28 }, anchor: 'bottom', y: 0.14, z: 0.16 } : { fit: { w: 1.8, h: 2.2 } }));
     return out;
   }, [mode, tp, bp, dp, top, bottom, dress]);
 
@@ -80,21 +81,21 @@ export default function FittingRoom() {
   return (
     <div className="wrap pb-8 pt-6 lg:pt-8">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 border-b border-line pb-4">
-        <div><h1 className="text-[24px] font-semibold sm:text-[28px]">3D fitting room</h1><p className="mt-1 max-w-[64ch] text-[14px] text-mute">Stand a top next to a bottom, turn them round together, and check the colours, your size and the shop’s stock before you add anything to your bag.</p></div>
+        <div><h1 className="text-[24px] font-semibold sm:text-[28px]">3D fitting room</h1><p className="mt-1 max-w-[64ch] text-[14px] text-mute">Put a top and a bottom together as an outfit, turn it round, and check the colours, your size and the shop’s stock before you add anything to your bag.</p></div>
         {whos.length > 1 && <div className="flex overflow-hidden rounded-full border border-line text-[14px] font-medium" role="group" aria-label="Who is it for">{whos.map(([id, label]) => <button key={id} type="button" onClick={() => setWho(id)} aria-pressed={who === id} className={cls('px-5 py-2', who === id ? 'bg-ink text-paper' : 'hover:bg-chalk')}>{label}</button>)}</div>}
       </div>
       <div className="grid grid-cols-1 gap-x-10 gap-y-6 pt-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div className="lg:sticky lg:top-[88px] lg:self-start">
-          <div className="relative aspect-square w-full overflow-hidden bg-[#f4f4f4] sm:aspect-[5/4] lg:aspect-auto lg:h-[min(calc(100vh-112px),640px)]">
-            {hydrated && gl && items.length > 0 && <GarmentStage items={items} view={view} autoRotate={auto} zoom={items.length > 1 ? (small ? 6.6 : 5.6) : 5} onStatus={setStatus} seg={200} startAngle={-0.4} />}
-            {!gl && <div className="absolute inset-0 flex items-center justify-center gap-2 p-8">{pieces.map(([p, s]) => <img key={p.id} src={colorOf(p, s.color).front} alt={p.name} className="max-h-full max-w-[48%] object-contain" />)}</div>}
+          <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#f4f4f4] sm:aspect-square lg:aspect-auto lg:h-[min(calc(100vh-290px),660px)] lg:min-h-[500px]">
+            {hydrated && gl && items.length > 0 && <GarmentStage items={items} view={view} snap={snap} autoRotate={auto} zoom={items.length > 1 ? 6.3 : 5.4} onStatus={setStatus} seg={200} startAngle={-0.4} />}
+            {!gl && <div className="absolute inset-0 flex flex-col items-center justify-center p-8">{pieces.map(([p, s]) => <img key={p.id} src={colorOf(p, s.color).cut?.front || colorOf(p, s.color).front} alt={p.name} className="max-h-[48%] max-w-full object-contain" />)}</div>}
             {gl && status === 'loading' && <div className="absolute inset-0 grid place-items-center"><Loader2 className="h-7 w-7 animate-spin" /></div>}
             <p className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-paper/90 px-3 py-1 text-[12px]"><Hand className="h-3.5 w-3.5" />Drag to turn</p>
             <div className="absolute right-3 top-3 flex flex-col gap-1.5">
               <button type="button" onClick={() => setAuto((a) => !a)} aria-pressed={auto} aria-label="Turn by itself" title="Turn by itself" className={cls('grid h-9 w-9 place-items-center rounded-full border', auto ? 'border-ink bg-ink text-paper' : 'border-line bg-paper hover:border-ink')}><RotateCw className="h-4 w-4" /></button>
               <button type="button" onClick={shuffle} aria-label="Try another combination" title="Try another combination" className="grid h-9 w-9 place-items-center rounded-full border border-line bg-paper hover:border-ink"><Shuffle className="h-4 w-4" /></button>
             </div>
-            {items.length > 0 && items.every((i) => i.back) && <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 overflow-hidden rounded-full border border-line bg-paper text-[13px] font-medium">{['front', 'back'].map((v) => <button key={v} type="button" onClick={() => { setView(v); setAuto(false); }} className={cls('px-4 py-1.5 capitalize', view === v ? 'bg-ink text-paper' : 'hover:bg-chalk')}>{v}</button>)}</div>}
+            {items.length > 0 && items.every((i) => i.back) && <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 overflow-hidden rounded-full border border-line bg-paper text-[13px] font-medium">{['front', 'back'].map((v) => <button key={v} type="button" onClick={() => { setView(v); setSnap((n) => n + 1); setAuto(false); }} className={cls('px-4 py-1.5 capitalize', view === v ? 'bg-ink text-paper' : 'hover:bg-chalk')}>{v}</button>)}</div>}
             <AnimatePresence mode="wait">{match && <motion.div key={match.label + top?.color + bottom?.color} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={cls('absolute left-3 top-12 flex items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-medium', match.score >= 0.7 ? 'bg-live text-white' : 'bg-ink text-paper')}>{match.score >= 0.7 ? <Check className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}{match.label}</motion.div>}</AnimatePresence>
           </div>
         </div>

@@ -5,34 +5,33 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, EffectFade, EffectCoverflow, Navigation, Pagination } from 'swiper/modules';
 import { ArrowRight, Box, Banknote, ReceiptText, Truck, PackageCheck, Ruler, Palette, Store, MapPin, Clock, Phone } from 'lucide-react';
 import Viewer3D from '@/components/three/Viewer3D';
-import { ProductCard, firstColor } from '@/components/Product';
-import { SwingTag, Swatch, Brand } from '@/components/ui';
-import { Art } from '@/components/Season';
+import { ProductCard, BuyBox, firstColor, firstSize } from '@/components/Product';
+import { SwingTag, Brand, Price } from '@/components/ui';
 import Countdown from '@/components/Countdown';
 import { useStore, priceOf, totalStock } from '@/lib/store';
 import { useSeason, useHydrated, useInView } from '@/lib/hooks';
 import { rs, cls, waLink } from '@/lib/format';
 
+// Real fashion photographs (Magento "Venia" sample store). `side` is where the words go, away from the model.
 const SLIDES = [
-  { img: '/banners/hero-1.webp', pos: '18% 40%', title: 'New colours for the new season', sub: 'Fresh T-shirts, tops and leggings, just unpacked at the shop.', cta: 'Shop women', href: '/shop?dept=women' },
-  { img: '/banners/hero-2.webp', pos: '12% 55%', title: 'Light layers for cool mornings', sub: 'Hoodies and jackets for the hill country and the office air-con.', cta: 'Shop hoodies and jackets', href: '/shop?cat=outer' },
-  { img: '/banners/hero-3.webp', pos: '30% 30%', title: 'See it in 3D before you buy', sub: 'Turn any garment round, check your size, then order with cash on delivery.', cta: 'Open the 3D fitting room', href: '/fitting-room' },
+  { img: '/banners/fashion-1.webp', pos: '50% 35%', side: 'left', title: 'New season, new colours', sub: 'Skirts, tops and light layers, just unpacked at the shop.', cta: 'Shop women', href: '/shop?dept=women' },
+  { img: '/banners/fashion-2.webp', pos: '60% 45%', side: 'left', title: 'Easy pieces for warm days', sub: 'Soft trousers, skirts and T-shirts that wear well in the heat.', cta: 'Shop new arrivals', href: '/shop?sort=new' },
+  { img: '/banners/fashion-3.webp', pos: '70% 40%', side: 'left', title: 'See it in 3D before you buy', sub: 'Turn the garment round, check your size on it, then order with cash on delivery.', cta: 'Open the 3D fitting room', href: '/fitting-room' },
 ];
 
 function Hero() {
   const season = useSeason(); const hydrated = useHydrated();
-  const slides = useMemo(() => (hydrated && season ? [{ img: '/banners/hero-4.webp', pos: '40% 60%', title: season.greet, local: season.local, sub: season.ribbon, cta: 'Shop the offers', href: season.popup.href || '/shop?offer=1', art: season.art }, ...SLIDES] : SLIDES), [season, hydrated]);
+  const slides = useMemo(() => (hydrated && season ? [{ img: season.photo, pos: season.focus || '50% 50%', side: 'right', dark: true, title: season.greet, local: season.local, sub: season.ribbon, cta: 'Shop the offers', href: season.popup.href || '/shop?offer=1' }, ...SLIDES] : SLIDES), [season, hydrated]);
   return (
     <section className="hero relative" aria-label="Highlights">
-      <Swiper key={slides.length} modules={[Autoplay, EffectFade, Navigation, Pagination]} effect="fade" loop navigation pagination={{ clickable: true }} autoplay={{ delay: 5500, disableOnInteraction: false }} className="h-[92vw] max-h-[620px] min-h-[380px] sm:h-[46vw]">
+      <Swiper key={slides.length + (season?.photo || '').slice(-12)} modules={[Autoplay, EffectFade, Navigation, Pagination]} effect="fade" loop navigation pagination={{ clickable: true }} autoplay={{ delay: 5500, disableOnInteraction: false }} className="h-[100vw] max-h-[640px] min-h-[400px] sm:h-[44vw]">
         {slides.map((s, i) => (
-          <SwiperSlide key={s.img}>
-            <div className="relative h-full w-full overflow-hidden bg-[#1b2b3a]">
+          <SwiperSlide key={s.img.slice(-24) + i}>
+            <div className="relative h-full w-full overflow-hidden bg-[#20242b]">
               <img src={s.img} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: s.pos }} loading={i ? 'lazy' : 'eager'} />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent sm:bg-gradient-to-l sm:from-black/55 sm:via-black/15" />
-              <div className="wrap absolute inset-0 flex items-end pb-14 sm:items-center sm:justify-end sm:pb-0">
+              <div className={cls('absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent', s.side === 'left' ? 'sm:bg-gradient-to-r sm:from-black/55 sm:via-black/15' : 'sm:bg-gradient-to-l sm:from-black/55 sm:via-black/15', s.dark && 'sm:from-black/70 sm:via-black/35')} />
+              <div className={cls('wrap absolute inset-0 flex items-end pb-14 sm:items-center sm:pb-0', s.side === 'right' && 'sm:justify-end')}>
                 <div className="max-w-[520px] text-white sm:w-[46%]">
-                  {s.art && <Art name={s.art} className="mb-3 h-16 w-16 sm:h-24 sm:w-24" />}
                   {s.local && <p className="font-si text-[19px] font-semibold sm:text-[24px]">{s.local}</p>}
                   <h2 className="text-[30px] font-semibold leading-[1.1] sm:text-[46px]">{s.title}</h2>
                   <p className="mt-3 text-[15px] text-white/90 sm:text-[17px]">{s.sub}</p>
@@ -58,20 +57,19 @@ function Tile({ href, title, img, pos = '50% 0', className = '', multiply = fals
 }
 function Mosaic() {
   const products = useStore((s) => s.products); const offers = useStore((s) => s.offers); const season = useSeason();
-  const photo = (slug, i = 0) => products.find((p) => p.slug === slug)?.colors[i]?.front;
+  const photo = (slug, dept) => (products.find((x) => x.published && x.slug === slug) || products.find((x) => x.published && x.dept === dept))?.colors[0]?.front;
   const top = useMemo(() => Math.max(0, ...products.map((p) => priceOf(p, offers, season?.id).pct)), [products, offers, season]);
   return (
     <section className="wrap pt-6 sm:pt-8">
       <div className="grid gap-3 sm:gap-5 lg:grid-cols-2">
-        <Tile href="/shop?dept=women" title="Women’s wear" img={photo('quilted-jacket')} multiply className="aspect-[4/4.6] lg:aspect-auto lg:min-h-[640px]" />
+        <Tile href="/shop?dept=women" title="Women’s wear" img={photo('sleeveless-pocket-blouse', 'women')} multiply className="aspect-[4/4.6] lg:aspect-auto lg:min-h-[640px]" />
         <div className="grid gap-3 sm:gap-5">
-          <Tile href="/shop?dept=men" title="Men’s wear" img="/banners/tile-men-wide.webp" pos="60% 30%" className="aspect-[16/9] lg:aspect-auto lg:min-h-[300px]" />
+          <Tile href="/shop?dept=men" title="Men’s wear" img={photo('track-jacket', 'men')} multiply pos="50% 10%" className="aspect-[16/9] lg:aspect-auto lg:min-h-[300px]" />
           <div className="grid grid-cols-2 gap-3 sm:gap-5">
-            <Tile href="/shop?cat=outer" title="Hoodies & jackets" img={photo('pullover-hoodie')} multiply className="aspect-[4/4.6] lg:aspect-auto lg:min-h-[320px]" />
+            <Tile href="/shop?cat=outer" title="Hoodies & jackets" img={photo('ladies-pullover-hoodie', 'women')} multiply className="aspect-[4/4.6] lg:aspect-auto lg:min-h-[320px]" />
             <Link href="/shop?offer=1" className="group relative flex aspect-[4/4.6] flex-col justify-between overflow-hidden bg-tag p-5 text-tag-ink sm:p-7 lg:aspect-auto lg:min-h-[320px]">
-              <Art name="shopping_bags" className="absolute -right-2 top-2 h-20 w-20 rotate-6 transition-transform duration-500 group-hover:rotate-0 group-hover:scale-110 sm:-right-3 sm:top-3 sm:h-40 sm:w-40" />
-              <span className="relative text-[13px] font-medium">Offers</span>
-              <span className="relative"><span className="block text-[24px] font-semibold leading-tight sm:text-[34px]">{top > 0 ? `Up to ${top}% off` : 'This week’s offers'}</span><span className="btn-white mt-3 min-h-[38px] px-4 text-[13px] group-hover:bg-ink group-hover:text-paper">Shop now</span></span>
+              <span className="text-[13px] font-medium">Offers</span>
+              <span><span className="block text-[26px] font-semibold leading-tight sm:text-[38px]">{top > 0 ? `Up to ${top}% off` : 'This week’s offers'}</span><span className="mt-1 block text-[14px] opacity-90">Marked down until Sunday night</span><span className="btn-white mt-4 min-h-[38px] px-4 text-[13px] group-hover:bg-ink group-hover:text-paper">Shop now</span></span>
             </Link>
           </div>
         </div>
@@ -103,33 +101,30 @@ function Row({ title, href, list }) {
   );
 }
 
-const SHOW = ['quilted-jacket', 'rain-jacket', 'soft-shell-jacket', 'crew-sweatshirt', 'ladies-classic-t-shirt', 'track-jacket', 'full-length-leggings'];
+// The 3D section: the garment on its own, with colour, size, measurements and stock right beside it.
 function Showcase() {
-  const products = useStore((s) => s.products);
-  const list = useMemo(() => SHOW.map((s) => products.find((p) => p.slug === s && p.published && p.model3d?.enabled)).filter(Boolean), [products]);
+  const products = useStore((s) => s.products), unit = useStore((s) => s.unit) || 'cm';
+  const list = useMemo(() => products.filter((p) => p.published && p.model3d?.enabled && p.colors[0]?.cut?.front && p.colors[0]?.cut?.back && totalStock(p) > 0).sort((a, b) => (b.tags.includes('featured') ? 1 : 0) - (a.tags.includes('featured') ? 1 : 0)).slice(0, 8), [products]);
   const [id, setId] = useState(null); const p = list.find((x) => x.id === id) || list[0];
-  const [color, setColor] = useState('');
-  useEffect(() => { if (p) setColor(firstColor(p)); }, [p?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [color, setColor] = useState(''); const [size, setSize] = useState('');
+  useEffect(() => { if (p) { const c = firstColor(p); setColor(c); setSize(firstSize(p, c, p.sizes[1])); } }, [p?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [ref, seen] = useInView('300px');
   if (!p) return null;
-  const points = [[Box, 'Every side', 'Front, back and everything between. Drag with a finger or the mouse.'], [Ruler, 'Your size', 'Enter your height and weight once and we mark your size on every item.'], [Palette, 'Colours that match', 'Put a top next to a bottom and see how the colours sit together.'], [Store, 'What is really there', 'Sizes and colours show what is on the shop shelf right now.']];
+  const col = p.colors.some((c) => c.name === color) ? color : firstColor(p);
   return (
-    <section ref={ref} className="mt-12 bg-chalk sm:mt-16">
-      <div className="wrap grid grid-cols-1 items-center gap-8 py-10 lg:grid-cols-2 lg:gap-14 lg:py-14">
-        <div className="mx-auto w-full max-w-[520px]">
-          {seen ? <Viewer3D key={p.id} product={p} color={color || firstColor(p)} size={p.sizes[1] || ''} className="!bg-paper" /> : <div className="aspect-[4/5] bg-paper" />}
-          <div className="mt-3 flex items-center justify-between gap-3">
-            <div className="flex gap-2">{p.colors.map((c) => <Swatch key={c.name} hex={c.hex} title={c.name} active={c.name === color} onClick={() => setColor(c.name)} size="h-7 w-7" />)}</div>
-            <Link href={`/product/${p.slug}?colour=${encodeURIComponent(color)}`} className="link text-[14px] font-medium">{p.name}, {rs(p.price)}</Link>
+    <section ref={ref} className="mt-12 bg-chalk sm:mt-16" id="try-3d">
+      <div className="wrap py-10 lg:py-14">
+        <div className="mx-auto max-w-[720px] text-center"><h2 className="sec-title">Try it in 3D</h2><p className="mt-2 text-mute">Each garment is built from its real front and back photographs. Turn it round, change the colour, pick a size and see its measurements on the garment, with what is on the shop shelf right now.</p></div>
+        <ul className="no-scrollbar mx-auto mt-6 flex max-w-full justify-start gap-2 overflow-x-auto pb-1 sm:justify-center">{list.map((x) => <li key={x.id} className="shrink-0"><button type="button" onClick={() => setId(x.id)} aria-label={`Show ${x.name}`} aria-pressed={x.id === p.id} className={cls('block h-[84px] w-[72px] overflow-hidden border-2 bg-paper', x.id === p.id ? 'border-ink' : 'border-transparent hover:border-line')}><img src={x.colors[0].cut.front} alt="" className="h-full w-full object-contain p-1.5" /></button></li>)}</ul>
+        <div className="mt-6 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12">
+          <div className="mx-auto w-full max-w-[560px]">{seen ? <Viewer3D key={p.id} product={p} color={col} size={size} unit={unit} className="!bg-paper" /> : <div className="aspect-[4/5] bg-paper" />}</div>
+          <div className="bg-paper p-5 sm:p-7">
+            <Link href={`/product/${p.slug}`} className="text-[20px] font-semibold hover:underline sm:text-[22px]">{p.name}</Link>
+            <div className="mt-1"><Price product={p} /></div>
+            <div className="mt-5">{size !== '' || p.sizes.length === 0 ? <BuyBox product={p} color={col} setColor={setColor} size={size} setSize={setSize} compact guide /> : null}</div>
+            <p className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-4 text-[13px] text-mute"><span className="flex items-center gap-1.5"><Box className="h-4 w-4" />Front and back, from real photos</span><span className="flex items-center gap-1.5"><Ruler className="h-4 w-4" />Press the ruler to measure it</span><span className="flex items-center gap-1.5"><Palette className="h-4 w-4" />Every colour in stock</span><span className="flex items-center gap-1.5"><Store className="h-4 w-4" />Live shop stock</span></p>
+            <div className="mt-5 flex flex-wrap gap-3"><Link href="/fitting-room" className="btn-line"><Box className="h-4 w-4" />Match a top and a bottom</Link><Link href="/shop?3d=1" className="link self-center text-[14px] font-medium">Everything with a 3D view</Link></div>
           </div>
-        </div>
-        <div>
-          <h2 className="text-[26px] font-semibold leading-tight sm:text-[34px]">Turn it round before you buy</h2>
-          <p className="mt-3 max-w-[52ch] text-mute">Our 3D view is made from the real photographs of each garment, so what you turn on the screen is what arrives at your door.</p>
-          <ul className="mt-6 grid gap-5 sm:grid-cols-2">{points.map(([I, t, d]) => <li key={t} className="flex gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-paper"><I className="h-5 w-5" strokeWidth={1.5} /></span><span><span className="block font-semibold">{t}</span><span className="block text-[13px] text-mute">{d}</span></span></li>)}</ul>
-          <p className="mt-7 text-[13px] font-medium">Try another one</p>
-          <ul className="no-scrollbar mt-2 flex gap-2 overflow-x-auto pb-1">{list.map((x) => <li key={x.id} className="shrink-0"><button type="button" onClick={() => setId(x.id)} aria-label={`Show ${x.name}`} aria-pressed={x.id === p.id} className={cls('studio block h-[84px] w-[68px] overflow-hidden border-2', x.id === p.id ? 'border-ink' : 'border-transparent hover:border-line')}><img src={x.colors[0].front} alt="" className="h-full w-full" /></button></li>)}</ul>
-          <div className="mt-6 flex flex-wrap gap-3"><Link href="/fitting-room" className="btn-ink"><Box className="h-4 w-4" />Open the 3D fitting room</Link><Link href="/shop?3d=1" className="btn-line">Everything with a 3D view</Link></div>
         </div>
       </div>
     </section>
@@ -165,12 +160,12 @@ function Offers() {
 
 function Categories() {
   const products = useStore((s) => s.products), categories = useStore((s) => s.categories);
-  const tiles = useMemo(() => categories.map((c) => { const mine = products.filter((p) => p.published && p.categoryId === c.id); return mine.length ? { ...c, n: mine.length, img: mine[Math.min(1, mine.length - 1)].colors[0].front, bottom: mine[0].fit === 'bottom' } : null; }).filter(Boolean), [products, categories]);
+  const tiles = useMemo(() => categories.map((c) => { const mine = products.filter((p) => p.published && p.categoryId === c.id); const pick = mine.find((p) => p.colors[0]?.cut?.front) || mine[0]; return pick ? { ...c, n: mine.length, img: pick.colors[0].cut?.front || pick.colors[0].front, cut: !!pick.colors[0].cut?.front } : null; }).filter(Boolean), [products, categories]);
   return (
     <section className="wrap pt-12 sm:pt-16">
       <h2 className="sec-title">Shop by category</h2>
-      <ul className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
-        {tiles.map((c) => <li key={c.id}><Link href={`/shop?cat=${c.id}`} className="group block text-center"><span className={cls('studio relative block aspect-square overflow-hidden rounded-full', c.bottom && 'bottom')}><img src={c.img} alt="" loading="lazy" className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105" /></span><span className="mt-3 block font-medium group-hover:underline">{c.name}</span><span className="block font-si text-[13px] text-mute">{c.si}</span></Link></li>)}
+      <ul className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-6">
+        {tiles.map((c) => <li key={c.id}><Link href={`/shop?cat=${c.id}`} className="group block text-center"><span className="relative block aspect-square overflow-hidden rounded-full bg-[#f1f1f1]"><img src={c.img} alt="" loading="lazy" className={cls('absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105', c.cut ? 'object-contain p-[18%]' : 'object-cover object-top')} /></span><span className="mt-3 block font-medium group-hover:underline">{c.name}</span><span className="block font-si text-[13px] text-mute">{c.si}</span></Link></li>)}
       </ul>
     </section>
   );
@@ -192,7 +187,7 @@ function Visit() {
   return (
     <section className="wrap pt-12 sm:pt-16">
       <div className="grid overflow-hidden bg-chalk md:grid-cols-[1.1fr_1fr]">
-        <div className="relative min-h-[220px]"><img src="/banners/band.webp" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '70% 50%' }} /></div>
+        <div className="relative min-h-[220px]"><img src="/banners/fashion-5.webp" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '75% 40%' }} /></div>
         <div className="p-6 sm:p-10">
           <p className="text-[13px] font-semibold uppercase tracking-wide text-mute">Locate us</p>
           <h2 className="mt-1 text-[24px] font-semibold sm:text-[28px]">Or come in and try it on</h2>

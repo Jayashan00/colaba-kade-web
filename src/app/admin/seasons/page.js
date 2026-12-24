@@ -1,16 +1,19 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
-import { CalendarDays, Hand, Ban, ChevronDown, ExternalLink, Plus, Trash2, Eye } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { CalendarDays, Hand, Ban, ChevronDown, ExternalLink, Plus, Trash2, Eye, ImagePlus, RotateCcw } from 'lucide-react';
 import { PageHead, Card, Toggle, Th, Td } from '@/components/admin/ui';
-import { Art } from '@/components/Season';
 import { useStore, uid } from '@/lib/store';
 import { useSeason } from '@/lib/hooks';
 import { seasonList, seasonDefaults } from '@/lib/seasons';
 import { cls } from '@/lib/format';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const FX = { fall: 'Pictures drifting down the page', flyby: 'Santa’s sleigh crossing the page', hang: 'Pictures hanging under the menu', fireworks: 'Fireworks' };
+const FX = [['', 'No animation'], ['snow', 'Falling snow'], ['lights', 'Floating golden lights'], ['fireworks', 'Fireworks'], ['confetti', 'Confetti']];
+// a season photo the shop uploads: shrunk to a web size and kept with the season
+function photoUrl(file) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onerror = () => rej(new Error('That picture could not be read.')); r.onload = () => { const img = new Image(); img.onerror = () => rej(new Error('That file is not a picture.')); img.onload = () => { const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.8)); }; img.src = r.result; }; r.readAsDataURL(file); });
+}
 const pretty = (md) => `${parseInt(md.slice(3), 10)} ${MONTHS[parseInt(md.slice(0, 2), 10) - 1]}`;
 
 function DayPick({ value, onChange, label }) {
@@ -20,14 +23,15 @@ function DayPick({ value, onChange, label }) {
 
 function SeasonCard({ s, active, mode }) {
   const setOv = useStore((x) => x.setSeasonOverride), setSeason = useStore((x) => x.setSeason), ui = useStore((x) => x.ui), toast = useStore((x) => x.toast);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false); const file = useRef(null);
   const vars = Object.fromEntries(Object.entries(s.vars).map(([k, v]) => ['--' + k, v]));
-  const base = seasonDefaults(s.id).fx; const fxKeys = Object.keys(base).filter((k) => k in FX);
+  const own = s.photo !== seasonDefaults(s.id).photo;
   const show = () => { setSeason({ mode: 'manual', manual: s.id }); ui({ popupSeen: { ...useStore.getState().popupSeen, [s.id]: false } }); toast(`The shop is now dressed for ${s.name}`); };
   return (
     <li className={cls('border bg-paper', active ? 'border-ink shadow-[0_0_0_2px_rgb(var(--ink))]' : 'border-line')}>
       <div className="flex items-stretch">
-        <div style={vars} className="grid w-[104px] shrink-0 place-items-center bg-ribbon p-3"><Art name={s.art} className="h-16 w-16" /></div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <div style={vars} className="relative w-[120px] shrink-0 overflow-hidden bg-ribbon"><img src={s.photo} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: s.focus || '50% 50%' }} /></div>
         <div className="min-w-0 flex-1 p-3.5">
           <div className="flex items-start justify-between gap-2"><div><p className="flex flex-wrap items-center gap-2 text-lg font-semibold leading-tight">{s.name}{active && <span className="bg-live px-1.5 py-0.5 text-[11px] font-semibold text-white">Showing now</span>}</p><p className="font-si text-[14px] text-mute">{s.local}</p></div><span style={vars} className="flex shrink-0 gap-1" aria-hidden="true"><span className="h-5 w-5 border border-black/10 bg-ribbon" /><span className="h-5 w-5 border border-black/10 bg-tag" /></span></div>
           <p className="mt-1.5 text-[13px] text-mute">{mode === 'auto' ? (s.enabled ? `Turns on by itself ${pretty(s.from)} to ${pretty(s.to)}` : 'Switched off in the calendar') : `${pretty(s.from)} to ${pretty(s.to)}`}</p>
@@ -37,7 +41,11 @@ function SeasonCard({ s, active, mode }) {
       {open && (
         <div className="grid gap-4 border-t border-line p-4">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3"><label className="flex items-center gap-2.5 text-[14px] font-semibold"><Toggle small on={s.enabled} onChange={(v) => setOv(s.id, { enabled: v })} label="In the calendar" />In the calendar</label><span className="flex flex-wrap items-center gap-2 text-[14px]">From <DayPick label="From" value={s.from} onChange={(v) => setOv(s.id, { from: v })} /> to <DayPick label="To" value={s.to} onChange={(v) => setOv(s.id, { to: v })} /></span></div>
-          {fxKeys.length > 0 && <div><p className="label">Animation</p><div className="flex flex-wrap gap-x-6 gap-y-2">{fxKeys.map((k) => <label key={k} className="flex items-center gap-2.5 text-[14px]"><Toggle small on={!!s.fx[k]} onChange={(v) => setOv(s.id, { fx: { ...(useStore.getState().season.overrides[s.id]?.fx || {}), [k]: v ? base[k] : false } })} label={FX[k]} />{FX[k]}</label>)}</div></div>}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block"><span className="label">Animation</span><select className="field py-2" value={s.fx.effect || ''} onChange={(e) => setOv(s.id, { fx: { effect: e.target.value } })}>{FX.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
+            <div><span className="label">Season photograph</span><div className="flex flex-wrap items-center gap-2"><button type="button" className="btn-line min-h-[42px] px-3 text-[13px]" onClick={() => file.current?.click()}><ImagePlus className="h-4 w-4" />Use our own photo</button>{own && <button type="button" className="btn-ghost min-h-[42px] px-2 text-[13px]" onClick={() => setOv(s.id, { photo: seasonDefaults(s.id).photo, focus: seasonDefaults(s.id).focus })}><RotateCcw className="h-4 w-4" />Back to the first one</button>}</div><input ref={file} type="file" accept="image/*" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; try { setOv(s.id, { photo: await photoUrl(f), focus: '50% 50%' }); toast('Season photo changed'); } catch (err) { toast(err.message, 'err'); } }} /></div>
+          </div>
+          <p className="-mt-2 text-[12px] text-mute">The photo shows in the welcome offer and on the first banner of the home page. A wide picture works best: your Vesak lanterns, your Avurudu table, your shop front.</p>
           <label className="block"><span className="label">Line in the ribbon at the top</span><input className="field py-2" value={s.ribbon} onChange={(e) => setOv(s.id, { ribbon: e.target.value })} /></label>
           <div className="grid gap-3 sm:grid-cols-2"><label className="block"><span className="label">Welcome offer: heading</span><input className="field py-2" value={s.popup.title} onChange={(e) => setOv(s.id, { popup: { ...s.popup, title: e.target.value } })} /></label><label className="block"><span className="label">Offer code shown (optional)</span><input className="field py-2 uppercase" value={s.popup.code} onChange={(e) => setOv(s.id, { popup: { ...s.popup, code: e.target.value.toUpperCase().trim() } })} /></label><label className="block sm:col-span-2"><span className="label">Welcome offer: message</span><textarea className="field min-h-[64px] py-2" value={s.popup.body} onChange={(e) => setOv(s.id, { popup: { ...s.popup, body: e.target.value } })} /></label></div>
         </div>
@@ -53,7 +61,7 @@ export default function SeasonsAdmin() {
   const names = Object.fromEntries(list.map((s) => [s.id, s.name]));
   return (
     <>
-      <PageHead title="Seasons and offers" sub="Dress the whole shop for Christmas, Avurudu, Vesak and the rest: colours, ribbon, animation and a welcome offer. Changes show on the shop straight away.">
+      <PageHead title="Seasons and offers" sub="Dress the whole shop for Christmas, Avurudu, Vesak and the rest: colours, ribbon, a photograph, an animation and a welcome offer. Changes show on the shop straight away.">
         <Link href="/" target="_blank" className="btn-line min-h-[42px]"><ExternalLink className="h-4 w-4" />See the shop</Link>
       </PageHead>
       <div className="grid gap-2 sm:grid-cols-3">{modes.map(([id, I, t, d]) => <button key={id} onClick={() => setSeason({ mode: id })} aria-pressed={season.mode === id} className={cls('flex items-start gap-3 border p-4 text-left', season.mode === id ? 'border-ink bg-ink text-paper' : 'border-line bg-paper hover:border-ink')}><I className="mt-0.5 h-5 w-5 shrink-0" /><span><span className="block font-semibold">{t}</span><span className={cls('block text-[13px]', season.mode === id ? 'text-paper/70' : 'text-mute')}>{d}</span></span></button>)}</div>

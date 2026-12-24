@@ -146,6 +146,41 @@ function dominantColour(canvas) {
   return [best[0] / best[3] / 255, best[1] / best[3] / 255, best[2] / best[3] / 255];
 }
 
+// ---------- dyeing a cut-out to another colour ----------
+// Used when the shop adds a colour without photographing it again. The folds and shadows of the photograph are kept
+// (every pixel keeps how much lighter or darker it is than the cloth). Anything that is clearly not the cloth colour,
+// such as a print, a zip, a label or contrast trim, is left exactly as photographed.
+const LIN = new Float32Array(256); for (let i = 0; i < 256; i++) { const v = i / 255; LIN[i] = v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+const toByte = (v) => { v = v <= 0 ? 0 : v >= 1 ? 1 : v; return Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)); };
+export const hexRgb = (hex) => { const n = parseInt(String(hex).replace('#', '').padEnd(6, '0').slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+export function recolour(canvas, toHex, from = dominantColour(canvas)) {
+  const out = canvasOf(canvas.width, canvas.height), ctx = out.getContext('2d', { willReadFrequently: true }); ctx.drawImage(canvas, 0, 0);
+  const id = ctx.getImageData(0, 0, out.width, out.height), d = id.data;
+  const [tr, tg, tb] = hexRgb(toHex).map((v) => LIN[v]); const fr = LIN[Math.round(from[0] * 255)], fg = LIN[Math.round(from[1] * 255)], fb = LIN[Math.round(from[2] * 255)];
+  const Yf = Math.max(0.004, 0.2126 * fr + 0.7152 * fg + 0.0722 * fb), Yt = 0.2126 * tr + 0.7152 * tg + 0.0722 * tb;
+  const fmx = Math.max(fr, fg, fb), sf = (fmx - Math.min(fr, fg, fb)) / (fmx + 1e-4), hf = Math.atan2(1.7320508 * (fg - fb), 2 * fr - fg - fb);
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 8) continue;
+    const r = LIN[d[i]], g = LIN[d[i + 1]], b = LIN[d[i + 2]], y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const shade = Math.min(2.6, y / Yf);                                             // lighter or darker than the cloth
+    // cloth, or a print / zip / label on it?  judged by hue and saturation, so shadows and folds still count as cloth
+    const mx = Math.max(r, g, b), sp = (mx - Math.min(r, g, b)) / (mx + 1e-4); let w;
+    if (y < 0.012) w = 1;
+    else if (sf > 0.25) { let dh = Math.abs(Math.atan2(1.7320508 * (g - b), 2 * r - g - b) - hf); if (dh > Math.PI) dh = 2 * Math.PI - dh; w = (1 - Math.min(1, Math.max(0, (dh - 0.5) / 0.3))) * Math.min(1, Math.max(0, (sp - 0.22 * sf) / (0.25 * sf))); }
+    else w = 1 - Math.min(1, Math.max(0, (sp - sf - 0.22) / 0.16));
+    if (Yf > 0.06) w *= Math.min(1, Math.max(0, (shade - 0.07) / 0.12));             // near-black marks on lighter cloth are prints
+    if (w <= 0) continue;
+    const lift = shade > 1 ? (shade - 1) * 0.05 * (1 - Yt) : 0;                      // keeps a sheen on dark colours
+    d[i] = toByte(r + (tr * shade + lift - r) * w); d[i + 1] = toByte(g + (tg * shade + lift - g) * w); d[i + 2] = toByte(b + (tb * shade + lift - b) * w);
+  }
+  ctx.putImageData(id, 0, 0); return out;
+}
+// a cut-out (URL or data URL) dyed to a colour → data URL; the shop's product editor saves this for a colour without photos
+export async function dyeCutout(src, toHex) {
+  const img = await loadImage(src); const c = canvasOf(img.width, img.height); c.getContext('2d').drawImage(img, 0, 0);
+  const out = recolour(c, toHex); let url = out.toDataURL('image/webp', 0.88); if (!url.startsWith('data:image/webp')) url = out.toDataURL('image/png'); return url;
+}
+
 // Build the colour canvas (with alpha) for any of the three modes
 async function buildColour(src, mode) {
   const img = await loadImage(src);
@@ -203,9 +238,15 @@ export async function prepareGarment({ front, back, mode = 'cutout' }) {
     const profile = (m) => (m === 'panel' ? 'panel' : 'pillow');
     const depth = depthFromAlpha(f.canvas, 256, profile(f.mode));
     const backShell = b ? { canvas: b.canvas, depth: depthFromAlpha(b.canvas, 256, profile(b.mode)), aspect: b.canvas.width / b.canvas.height } : null;
-    return { front: f.canvas, back: backShell, depth, aspect: f.canvas.width / f.canvas.height, dominant: dominantColour(f.canvas), mode: f.mode };
+    return { front: f.canvas, back: backShell, depth, aspect: f.canvas.width / f.canvas.height, dominant: dominantColour(f.canvas), mode: f.mode, span: spanOf(depth) };
   })();
   cache.set(key, job);
   job.catch(() => cache.delete(key));
   return job;
+}
+// how wide the garment is at each height, as a share of the picture width (for drawing measurement lines in the right place)
+function spanOf(depth) {
+  const { data, w, h } = depth, rows = [];
+  for (let y = 0; y < h; y++) { let a = -1, b = -1; for (let x = 0; x < w; x++) if (data[(y * w + x) * 4] > 6) { if (a < 0) a = x; b = x; } rows.push(a < 0 ? null : [a / w, (b + 1) / w]); }
+  return rows;
 }

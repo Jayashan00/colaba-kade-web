@@ -1,0 +1,18 @@
+Season photographs (public/season)
+
+These are real photographs from Unsplash (unsplash.com), taken from the curated collection at
+github.com/ServiceStack/images. The file name of each source photo is its Unsplash photo id.
+Unsplash photographs are free to use, including commercially, without permission or credit
+(https://unsplash.com/license). Credit is given here anyway.
+
+  christmas.webp   photo-1480618757544   star decoration on a wooden table
+  newyear.webp     photo-1467810563316   sparklers held in two hands
+  school.webp      photo-1488190211105   notebook and desk
+  valentine.webp   photo-1502517787199   white roses
+  eid.webp         photo-1496170804262   night sky with stars
+  avurudu.webp     photo-1509664158680   flowers in a basket
+  vesak.webp       photo-1496688519089   warm hanging lamps
+  deepavali.webp   photo-1484100356142   sparkler at dusk
+  sale.webp        Magento "Venia" sample store photograph (OSL 3.0)
+
+The shop can replace any of them with its own photograph in Admin → Seasons and offers.

@@ -12,7 +12,7 @@ import { normPhone, sha256 } from './format';
 //  Every tab of the same browser shares it and updates live (place an order in one tab, the admin
 //  tab rings). In the build phase the same actions call the shop's API instead; pages do not change.
 // ─────────────────────────────────────────────────────────────────────────────
-export const STORE_KEY = 'kk-store-v2';
+export const STORE_KEY = 'kk-store-v3';
 // Nothing is written to the browser until the saved copy has been read back in (see Shell). Without this,
 // the first state change on a fresh page load would overwrite the visitor's bag and orders with the defaults.
 let storageReady = false;

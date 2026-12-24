@@ -182,16 +182,16 @@ export function DemoGuide() {
   const open = useStore((s) => s.guideOpen), ui = useStore((s) => s.ui), demo = useStore((s) => s.settings.demo), setSeason = useStore((s) => s.setSeason); const season = useSeason();
   if (!demo) return null;
   const steps = [
-    ['Turn a garment in 3D', 'Open the quilted jacket, press “See it in 3D” and drag it round to see the back.', '/product/quilted-jacket'],
-    ['Put two pieces side by side', 'Stand a top next to a bottom in the fitting room and see how the colours sit together.', '/fitting-room'],
+    ['Turn a garment in 3D', 'Open the track jacket. Drag it round to the back, change the colour, pick a size and press the ruler to see its measurements on the garment.', '/product/track-jacket'],
+    ['Put an outfit together', 'Match a top with a bottom in the fitting room and see how the colours sit together.', '/fitting-room'],
     ['Order with a practice bank slip', 'At checkout choose bank transfer and press “Use a practice slip”. Try the wrong-amount one too.', '/shop'],
     ['Answer the order as the shop', `Open the admin panel in a second tab. Sign in with ${DEMO_ADMIN.email} and ${DEMO_ADMIN.password}. The bell rings when an order lands.`, '/admin'],
-    ['Add your own product photo', 'In Products, add a product and upload any clothing photo. The garment is cut out and turned into 3D while you watch.', '/admin/products'],
+    ['Add your own product photos', 'In Products, add a product and upload a front and a back photo of a garment on its own. It is cut out and turned into 3D while you watch, and you can add more colours without new photos.', '/admin/products'],
     ['Change the season', 'In the admin panel, Seasons & offers switches the whole shop to Avurudu, Vesak, Eid and more.', '/admin/seasons'],
   ];
   return (
     <>
-      <button type="button" onClick={() => ui({ guideOpen: true })} aria-label="Preview guide" className="fixed bottom-[150px] left-3 z-40 flex items-center gap-2 rounded-full border border-line bg-paper p-2.5 text-[13px] font-medium shadow-card hover:bg-ink hover:text-paper sm:bottom-[74px] sm:px-3.5 sm:py-2 lg:bottom-4 lg:left-4"><ListChecks className="h-4 w-4" /><span className="hidden sm:inline">Preview guide</span></button>
+      <button type="button" onClick={() => ui({ guideOpen: true })} aria-label="Preview guide" className="fixed bottom-[78px] right-3 z-40 flex items-center gap-2 rounded-full border border-line bg-paper p-2.5 text-[13px] font-medium shadow-card hover:bg-ink hover:text-paper sm:left-3 sm:right-auto sm:bottom-[74px] sm:px-3.5 sm:py-2 lg:bottom-4 lg:left-4"><ListChecks className="h-4 w-4" /><span className="hidden sm:inline">Preview guide</span></button>
       <Drawer open={open} onClose={() => ui({ guideOpen: false })} side="left" label="Preview guide" width="max-w-[420px]">
         <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-line px-5"><h2 className="text-[20px] font-semibold">Six things to try</h2><button onClick={() => ui({ guideOpen: false })} aria-label="Close guide" className="grid h-11 w-11 place-items-center hover:bg-chalk"><X className="h-5 w-5" /></button></div>
         <div className="flex-1 overflow-y-auto p-5">

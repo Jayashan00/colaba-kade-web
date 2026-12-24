@@ -6,7 +6,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Search, User, Heart, ShoppingBag, Menu, Truck, Banknote, ReceiptText, Home, LayoutGrid, Box, Snowflake, ChevronRight, X, MapPin, PackageSearch } from 'lucide-react';
 import Logo from './Logo';
 import { Drawer } from './ui';
-import { Hang } from './Season';
 import { useStore, useUser } from '@/lib/store';
 import { useSeason, useCart, useHydrated } from '@/lib/hooks';
 import { DEPTS } from '@/data/catalogue.mjs';
@@ -15,7 +14,7 @@ import { rs, cls } from '@/lib/format';
 function Ribbon() {
   const season = useSeason(); const settings = useStore((s) => s.settings); const fxOff = useStore((s) => s.popupSeen.fxOff); const ui = useStore((s) => s.ui);
   const facts = [[Truck, `Island-wide delivery, free over ${rs(settings.delivery.freeOver)}`], [Banknote, 'Cash on delivery'], [ReceiptText, 'Pay by bank slip']];
-  const hasFx = season && (season.fx.fall || season.fx.flyby || season.fx.fireworks);
+  const hasFx = season && !!season.fx.effect;
   return (
     <div className="bg-ribbon text-ribbon-ink transition-colors duration-500">
       <div className="wrap flex h-9 items-center gap-5 text-[13px]">
@@ -97,7 +96,6 @@ export default function Header() {
           </div>
         </div>
         <AnimatePresence>{open && <Mega key={open} dept={DEPTS.find((d) => d.id === open)} onClose={() => setOpen(null)} />}</AnimatePresence>
-        {hydrated && season?.fx.hang && !open && pathname === '/' && <Hang names={season.fx.hang} />}
       </header>
       <MobileMenu open={menuOpen} onClose={() => ui({ menuOpen: false })} />
     </>
