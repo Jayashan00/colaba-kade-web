@@ -1,0 +1,44 @@
+{
+  "name": "kolamba-kade-store",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "postinstall": "node scripts/copy-runtime.mjs",
+    "prebuild": "node scripts/copy-runtime.mjs"
+  },
+  "dependencies": {
+    "@fireworks-js/react": "2.10.8",
+    "@fontsource-variable/noto-sans-sinhala": "5.3.1",
+    "@fontsource/poppins": "5.3.1",
+    "@react-three/drei": "9.114.0",
+    "@react-three/fiber": "8.17.10",
+    "@tesseract.js-data/eng": "1.0.0",
+    "framer-motion": "11.11.1",
+    "idb-keyval": "6.2.1",
+    "jsbarcode": "3.12.3",
+    "lucide-react": "0.453.0",
+    "next": "14.2.35",
+    "onnxruntime-web": "1.22.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-snowfall": "2.4.0",
+    "recharts": "2.13.0",
+    "simple-icons": "16.41.0",
+    "swiper": "11.2.10",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0",
+    "three": "0.169.0",
+    "zustand": "4.5.5"
+  },
+  "devDependencies": {
+    "autoprefixer": "10.4.20",
+    "postcss": "8.4.47",
+    "tailwindcss": "3.4.14"
+  },
+  "engines": {
+    "node": ">=18.18"
+  }
+}

@@ -1,0 +1,1030 @@
+{
+ "ms01": [
+  {
+   "name": "Navy",
+   "hex": "#272437",
+   "front": "/products/ms01-blue-main.webp",
+   "back": "/products/ms01-blue-back.webp",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ms01-blue-f.webp",
+    "back": "/cutouts/ms01-blue-b.webp"
+   }
+  },
+  {
+   "name": "Sand",
+   "hex": "#c3af98",
+   "front": "/products/ms01-brown-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ms01-brown-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Black",
+   "hex": "#141414",
+   "front": "/products/ms01-black-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ms01-black-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "ms06": [
+  {
+   "name": "Sky blue",
+   "hex": "#4fa6fe",
+   "front": "/products/ms06-blue-main.webp",
+   "back": "",
+   "alt": "/products/ms06-blue-alt.webp",
+   "cut": {
+    "front": "/cutouts/ms06-blue-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Mint",
+   "hex": "#aadcb7",
+   "front": "/products/ms06-green-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ms06-green-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Yellow",
+   "hex": "#eceaa4",
+   "front": "/products/ms06-yellow-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ms06-yellow-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "ms07": [
+  {
+   "name": "Heather grey",
+   "hex": "#807778",
+   "front": "/products/ms07-green-main.webp",
+   "back": "/products/ms07-green-back.webp",
+   "alt": "/products/ms07-green-alt.webp",
+   "cut": {
+    "front": "/cutouts/ms07-green-f.webp",
+    "back": "/cutouts/ms07-green-b.webp"
+   }
+  },
+  {
+   "name": "Black",
+   "hex": "#161616",
+   "front": "/products/ms07-black-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ms07-black-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "ms11": [
+  {
+   "name": "Mint",
+   "hex": "#8de3c0",
+   "front": "/products/ms11-green-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ms11-green-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Sky blue",
+   "hex": "#37aefe",
+   "front": "/products/ms11-blue-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ms11-blue-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Yellow",
+   "hex": "#eadc95",
+   "front": "/products/ms11-yellow-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ms11-yellow-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "mh01": [
+  {
+   "name": "Grey",
+   "hex": "#a59fa5",
+   "front": "/products/mh01-gray-main.webp",
+   "back": "",
+   "alt": "/products/mh01-gray-alt.webp",
+   "cut": {
+    "front": "/cutouts/mh01-gray-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Black",
+   "hex": "#1e1e1e",
+   "front": "/products/mh01-black-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mh01-black-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Mustard",
+   "hex": "#db9e64",
+   "front": "/products/mh01-orange-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mh01-orange-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "mh09": [
+  {
+   "name": "Teal",
+   "hex": "#3eaead",
+   "front": "/products/mh09-blue-main.webp",
+   "back": "",
+   "alt": "/products/mh09-blue-alt.webp",
+   "cut": {
+    "front": "/cutouts/mh09-blue-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Mint",
+   "hex": "#88c099",
+   "front": "/products/mh09-green-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mh09-green-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Coral",
+   "hex": "#d17579",
+   "front": "/products/mh09-red-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mh09-red-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "mh12": [
+  {
+   "name": "Khaki",
+   "hex": "#837e7e",
+   "front": "/products/mh12-blue-main.webp",
+   "back": "/products/mh12-green-back.webp",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mh12-blue-f.webp",
+    "back": "/cutouts/mh12-green-b.webp"
+   }
+  },
+  {
+   "name": "Heather grey",
+   "hex": "#898183",
+   "front": "/products/mh12-green-main.webp",
+   "back": "",
+   "alt": "/products/mh12-green-alt.webp",
+   "cut": {
+    "front": "/cutouts/mh12-green-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Grey",
+   "hex": "#8a8281",
+   "front": "/products/mh12-red-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mh12-red-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "mh04": [
+  {
+   "name": "Mint",
+   "hex": "#95cfc1",
+   "front": "/products/mh04-green-main.webp",
+   "back": "/products/mh04-green-back.webp",
+   "alt": "/products/mh04-green-alt.webp",
+   "cut": {
+    "front": "/cutouts/mh04-green-f.webp",
+    "back": "/cutouts/mh04-green-b.webp"
+   }
+  },
+  {
+   "name": "Yellow",
+   "hex": "#e0d184",
+   "front": "/products/mh04-yellow-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mh04-yellow-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "mj01": [
+  {
+   "name": "Yellow",
+   "hex": "#dae393",
+   "front": "/products/mj01-yellow-main.webp",
+   "back": "/products/mj01-yellow-back.webp",
+   "alt": "/products/mj01-yellow-alt.webp",
+   "cut": {
+    "front": "/cutouts/mj01-yellow-f.webp",
+    "back": "/cutouts/mj01-yellow-b.webp"
+   }
+  },
+  {
+   "name": "Mustard",
+   "hex": "#f4b968",
+   "front": "/products/mj01-orange-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mj01-orange-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Pink",
+   "hex": "#e88995",
+   "front": "/products/mj01-red-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mj01-red-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "mj06": [
+  {
+   "name": "Indigo",
+   "hex": "#2d2f77",
+   "front": "/products/mj06-blue-main.webp",
+   "back": "/products/mj06-blue-back.webp",
+   "alt": "/products/mj06-blue-alt.webp",
+   "cut": {
+    "front": "/cutouts/mj06-blue-f.webp",
+    "back": "/cutouts/mj06-blue-b.webp"
+   }
+  },
+  {
+   "name": "Dark green",
+   "hex": "#015636",
+   "front": "/products/mj06-green-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mj06-green-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Purple",
+   "hex": "#48327c",
+   "front": "/products/mj06-purple-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mj06-purple-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "mj08": [
+  {
+   "name": "Charcoal",
+   "hex": "#2f2d31",
+   "front": "/products/mj08-gray-main.webp",
+   "back": "/products/mj08-gray-back.webp",
+   "alt": "/products/mj08-gray-alt.webp",
+   "cut": {
+    "front": "/cutouts/mj08-gray-f.webp",
+    "back": "/cutouts/mj08-gray-b.webp"
+   }
+  },
+  {
+   "name": "Indigo",
+   "hex": "#103282",
+   "front": "/products/mj08-blue-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mj08-blue-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Dark green",
+   "hex": "#064f24",
+   "front": "/products/mj08-green-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mj08-green-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "mp02": [
+  {
+   "name": "Charcoal",
+   "hex": "#453841",
+   "front": "/products/mp02-gray-main.webp",
+   "back": "/products/mp02-gray-back.webp",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mp02-gray-f.webp",
+    "back": "/cutouts/mp02-gray-b.webp"
+   }
+  },
+  {
+   "name": "Blue",
+   "hex": "#076bb6",
+   "front": "/products/mp02-blue-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mp02-blue-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Maroon",
+   "hex": "#781c1a",
+   "front": "/products/mp02-red-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mp02-red-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "mp11": [
+  {
+   "name": "Khaki",
+   "hex": "#8c806d",
+   "front": "/products/mp11-brown-main.webp",
+   "back": "/products/mp11-brown-back.webp",
+   "alt": "/products/mp11-brown-alt.webp",
+   "cut": {
+    "front": "/cutouts/mp11-brown-f.webp",
+    "back": "/cutouts/mp11-brown-b.webp"
+   }
+  },
+  {
+   "name": "Navy",
+   "hex": "#081d4f",
+   "front": "/products/mp11-blue-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mp11-blue-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Dark green",
+   "hex": "#023c20",
+   "front": "/products/mp11-green-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mp11-green-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "mp08": [
+  {
+   "name": "Dark green",
+   "hex": "#01381c",
+   "front": "/products/mp08-green-main.webp",
+   "back": "",
+   "alt": "/products/mp08-green-alt.webp",
+   "cut": {
+    "front": "/cutouts/mp08-green-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Blue",
+   "hex": "#0779d2",
+   "front": "/products/mp08-blue-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mp08-blue-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Maroon",
+   "hex": "#7d1217",
+   "front": "/products/mp08-red-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/mp08-red-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "msh06": [
+  {
+   "name": "Charcoal",
+   "hex": "#464552",
+   "front": "/products/msh06-gray-main.webp",
+   "back": "/products/msh06-gray-back.webp",
+   "alt": "/products/msh06-gray-alt.webp",
+   "cut": {
+    "front": "/cutouts/msh06-gray-f.webp",
+    "back": "/cutouts/msh06-gray-b.webp"
+   }
+  },
+  {
+   "name": "Blue",
+   "hex": "#086fb8",
+   "front": "/products/msh06-blue-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/msh06-blue-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Maroon",
+   "hex": "#91141b",
+   "front": "/products/msh06-red-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/msh06-red-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "msh10": [
+  {
+   "name": "Sky blue",
+   "hex": "#68a0d5",
+   "front": "/products/msh10-blue-main.webp",
+   "back": "",
+   "alt": "/products/msh10-blue-alt.webp",
+   "cut": {
+    "front": "/cutouts/msh10-blue-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Dark green",
+   "hex": "#014a2f",
+   "front": "/products/msh10-green-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/msh10-green-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Indigo",
+   "hex": "#2a0f58",
+   "front": "/products/msh10-purple-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/msh10-purple-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "ws01": [
+  {
+   "name": "Black",
+   "hex": "#1c181c",
+   "front": "/products/ws01-black-main.webp",
+   "back": "/products/ws01-black-back.webp",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ws01-black-f.webp",
+    "back": "/cutouts/ws01-black-b.webp"
+   }
+  },
+  {
+   "name": "Green",
+   "hex": "#037257",
+   "front": "/products/ws01-green-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ws01-green-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Yellow",
+   "hex": "#ece394",
+   "front": "/products/ws01-yellow-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ws01-yellow-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "ws03": [
+  {
+   "name": "Maroon",
+   "hex": "#932129",
+   "front": "/products/ws03-red-main.webp",
+   "back": "",
+   "alt": "/products/ws03-red-alt.webp",
+   "cut": {
+    "front": "/cutouts/ws03-red-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Blue",
+   "hex": "#035798",
+   "front": "/products/ws03-blue-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ws03-blue-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Green",
+   "hex": "#046550",
+   "front": "/products/ws03-green-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ws03-green-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "ws10": [
+  {
+   "name": "Pink",
+   "hex": "#f7a4be",
+   "front": "/products/ws10-red-main.webp",
+   "back": "/products/ws10-red-back.webp",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ws10-red-f.webp",
+    "back": "/cutouts/ws10-red-b.webp"
+   }
+  },
+  {
+   "name": "Mint",
+   "hex": "#a1e5c9",
+   "front": "/products/ws10-green-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ws10-green-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Yellow",
+   "hex": "#dcd384",
+   "front": "/products/ws10-yellow-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ws10-yellow-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "ws11": [
+  {
+   "name": "Yellow",
+   "hex": "#e4de8f",
+   "front": "/products/ws11-yellow-main.webp",
+   "back": "/products/ws11-yellow-back.webp",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ws11-yellow-f.webp",
+    "back": "/cutouts/ws11-yellow-b.webp"
+   }
+  },
+  {
+   "name": "Teal",
+   "hex": "#3eb1b7",
+   "front": "/products/ws11-green-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ws11-green-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Mustard",
+   "hex": "#db944c",
+   "front": "/products/ws11-orange-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/ws11-orange-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "wh01": [
+  {
+   "name": "Green",
+   "hex": "#046954",
+   "front": "/products/wh01-green-main.webp",
+   "back": "",
+   "alt": "/products/wh01-green-alt.webp",
+   "cut": {
+    "front": "/cutouts/wh01-green-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Mustard",
+   "hex": "#f1a95f",
+   "front": "/products/wh01-orange-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wh01-orange-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Lavender",
+   "hex": "#b8b0d7",
+   "front": "/products/wh01-purple-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wh01-purple-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "wh02": [
+  {
+   "name": "Teal",
+   "hex": "#3cafb6",
+   "front": "/products/wh02-blue-main.webp",
+   "back": "/products/wh02-blue-back.webp",
+   "alt": "/products/wh02-blue-alt.webp",
+   "cut": {
+    "front": "/cutouts/wh02-blue-f.webp",
+    "back": "/cutouts/wh02-blue-b.webp"
+   }
+  },
+  {
+   "name": "Green",
+   "hex": "#016855",
+   "front": "/products/wh02-green-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wh02-green-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Mustard",
+   "hex": "#f1a95d",
+   "front": "/products/wh02-orange-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wh02-orange-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "wh09": [
+  {
+   "name": "Lavender",
+   "hex": "#b4a2f6",
+   "front": "/products/wh09-purple-main.webp",
+   "back": "",
+   "alt": "/products/wh09-purple-alt.webp",
+   "cut": {
+    "front": "/cutouts/wh09-purple-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Teal",
+   "hex": "#43b39a",
+   "front": "/products/wh09-green-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wh09-green-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Pink",
+   "hex": "#fe9fa3",
+   "front": "/products/wh09-red-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wh09-red-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "wj01": [
+  {
+   "name": "Coral",
+   "hex": "#fe5a7a",
+   "front": "/products/wj01-red-main.webp",
+   "back": "/products/wj01-red-back.webp",
+   "alt": "/products/wj01-red-alt.webp",
+   "cut": {
+    "front": "/cutouts/wj01-red-f.webp",
+    "back": "/cutouts/wj01-red-b.webp"
+   }
+  },
+  {
+   "name": "Teal",
+   "hex": "#2398a2",
+   "front": "/products/wj01-blue-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wj01-blue-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Yellow",
+   "hex": "#ece394",
+   "front": "/products/wj01-yellow-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wj01-yellow-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "wj06": [
+  {
+   "name": "Purple",
+   "hex": "#5b4686",
+   "front": "/products/wj06-purple-main.webp",
+   "back": "/products/wj06-purple-back.webp",
+   "alt": "/products/wj06-purple-alt.webp",
+   "cut": {
+    "front": "/cutouts/wj06-purple-f.webp",
+    "back": "/cutouts/wj06-purple-b.webp"
+   }
+  },
+  {
+   "name": "Blue",
+   "hex": "#027edc",
+   "front": "/products/wj06-blue-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wj06-blue-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Mint",
+   "hex": "#75ba9d",
+   "front": "/products/wj06-green-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wj06-green-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "wj07": [
+  {
+   "name": "Magenta",
+   "hex": "#a23c7c",
+   "front": "/products/wj07-purple-main.webp",
+   "back": "/products/wj07-purple-back.webp",
+   "alt": "/products/wj07-purple-alt.webp",
+   "cut": {
+    "front": "/cutouts/wj07-purple-f.webp",
+    "back": "/cutouts/wj07-purple-b.webp"
+   }
+  },
+  {
+   "name": "Orange",
+   "hex": "#d1893d",
+   "front": "/products/wj07-orange-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wj07-orange-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Coral",
+   "hex": "#dd6972",
+   "front": "/products/wj07-red-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wj07-red-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "wj09": [
+  {
+   "name": "Mint",
+   "hex": "#96e3d6",
+   "front": "/products/wj09-green-main.webp",
+   "back": "/products/wj09-green-back.webp",
+   "alt": "/products/wj09-green-alt.webp",
+   "cut": {
+    "front": "/cutouts/wj09-green-f.webp",
+    "back": "/cutouts/wj09-green-b.webp"
+   }
+  },
+  {
+   "name": "Green",
+   "hex": "#458a6d",
+   "front": "/products/wj09-blue-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wj09-blue-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Grey",
+   "hex": "#a7a7a7",
+   "front": "/products/wj09-gray-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wj09-gray-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "wp03": [
+  {
+   "name": "Royal blue",
+   "hex": "#024191",
+   "front": "/products/wp03-blue-main.webp",
+   "back": "/products/wp03-blue-back.webp",
+   "alt": "/products/wp03-blue-alt.webp",
+   "cut": {
+    "front": "/cutouts/wp03-blue-f.webp",
+    "back": "/cutouts/wp03-blue-b.webp"
+   }
+  },
+  {
+   "name": "Charcoal",
+   "hex": "#2c2c2c",
+   "front": "/products/wp03-black-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wp03-black-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Indigo",
+   "hex": "#342276",
+   "front": "/products/wp03-purple-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wp03-purple-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "wp05": [
+  {
+   "name": "Grey",
+   "hex": "#9c9c9d",
+   "front": "/products/wp05-gray-main.webp",
+   "back": "/products/wp05-gray-back.webp",
+   "alt": "/products/wp05-gray-alt.webp",
+   "cut": {
+    "front": "/cutouts/wp05-gray-f.webp",
+    "back": "/cutouts/wp05-gray-b.webp"
+   }
+  },
+  {
+   "name": "Blue",
+   "hex": "#145b92",
+   "front": "/products/wp05-blue-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wp05-blue-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Coral",
+   "hex": "#e4878f",
+   "front": "/products/wp05-red-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wp05-red-f.webp",
+    "back": ""
+   }
+  }
+ ],
+ "wp13": [
+  {
+   "name": "Pink",
+   "hex": "#f89ca0",
+   "front": "/products/wp13-orange-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wp13-orange-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Blue",
+   "hex": "#045ea4",
+   "front": "/products/wp13-blue-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wp13-blue-f.webp",
+    "back": ""
+   }
+  },
+  {
+   "name": "Green",
+   "hex": "#066b58",
+   "front": "/products/wp13-green-main.webp",
+   "back": "",
+   "alt": "",
+   "cut": {
+    "front": "/cutouts/wp13-green-f.webp",
+    "back": ""
+   }
+  }
+ ]
+}

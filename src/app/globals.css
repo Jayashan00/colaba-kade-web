@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Colours are variables so a season (Christmas, Avurudu, Vesak …) can re-dress the whole shop. */
+:root {
+  --ink: 17 17 17;
+  --paper: 255 255 255;
+  --tag: 215 38 46;         /* sale red */
+  --tag-ink: 255 255 255;
+  --ribbon: 17 17 17;
+  --ribbon-ink: 255 255 255;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; overflow-x: clip; }
+  body { @apply bg-paper font-sans text-ink antialiased; font-size: 15px; line-height: 1.6; overflow-x: clip; }
+  h1, h2, h3 { font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+  ::selection { background: rgb(var(--ink)); color: rgb(var(--paper)); }
+  :focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 2px; }
+  input, select, textarea { font: inherit; }
+  [hidden] { display: none !important; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-wrap px-4 sm:px-6 lg:px-8; }
+  .display { @apply font-semibold; letter-spacing: -0.015em; line-height: 1.12; }
+  .btn { @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 px-6 text-[14px] font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40; }
+  .btn-ink { @apply btn bg-ink text-paper hover:bg-tag hover:text-tag-ink; }
+  .btn-tag { @apply btn bg-tag text-tag-ink hover:bg-ink hover:text-paper; }
+  .btn-line { @apply btn border border-ink bg-paper text-ink hover:bg-ink hover:text-paper; }
+  .btn-white { @apply btn bg-paper text-ink hover:bg-ink hover:text-paper; }
+  .btn-ghost { @apply btn px-3 text-ink hover:bg-chalk; }
+  .field { @apply block w-full border border-line bg-paper px-3.5 py-2.5 text-[14px] outline-none transition-colors placeholder:text-mute/70 focus:border-ink; }
+  .label { @apply mb-1.5 block text-[13px] font-medium; }
+  .chip { @apply inline-flex items-center gap-1.5 border border-line px-2.5 py-1 text-[13px] font-medium; }
+  .link { @apply underline decoration-1 underline-offset-4 hover:decoration-2; }
+  .sec-title { @apply text-center text-[22px] font-semibold sm:text-[26px]; }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+  .tabnum { font-variant-numeric: tabular-nums; }
+}
+
+/* photo frames: product photographs fill the frame from the top, the way catalogue shots are cropped */
+.studio { background: #f4f4f4; }
+.studio > img, .studio > picture > img { object-fit: cover !important; object-position: 50% 0 !important; padding: 0 !important; }
+.studio.bottom > img { object-position: 50% 100% !important; }
+
+/* the sale badge on discounted items */
+.swingtag { display: inline-block; }
+
+/* dual range slider (price filter) */
+.range2 { position: relative; height: 28px; }
+.range2 input { position: absolute; inset: 0; width: 100%; appearance: none; background: none; pointer-events: none; margin: 0; }
+.range2 input::-webkit-slider-thumb { appearance: none; pointer-events: auto; width: 20px; height: 20px; border-radius: 50%; background: rgb(var(--ink)); border: 3px solid rgb(var(--paper)); box-shadow: 0 0 0 1px rgb(var(--ink)); cursor: grab; }
+.range2 input::-moz-range-thumb { pointer-events: auto; width: 14px; height: 14px; border-radius: 50%; background: rgb(var(--ink)); border: 3px solid rgb(var(--paper)); box-shadow: 0 0 0 1px rgb(var(--ink)); cursor: grab; }
+
+/* Swiper: dots and arrows in the shop's colours */
+.swiper { --swiper-theme-color: rgb(var(--ink)); --swiper-navigation-size: 20px; --swiper-pagination-bullet-inactive-color: #999; }
+.hero .swiper-pagination-bullet { background: #fff; opacity: .55; width: 9px; height: 9px; }
+.hero .swiper-pagination-bullet-active { opacity: 1; }
+.hero .swiper-button-prev, .hero .swiper-button-next { color: #fff; width: 44px; height: 44px; }
+.hero .swiper-button-prev:hover, .hero .swiper-button-next:hover { background: rgb(0 0 0 / .25); }
+.row-swiper .swiper-button-prev, .row-swiper .swiper-button-next { top: 38%; width: 40px; height: 40px; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / .15); border-radius: 999px; }
+.row-swiper .swiper-button-disabled { display: none; }
+
+@media print {
+  body * { visibility: hidden !important; }
+  .print-area, .print-area * { visibility: visible !important; }
+  .print-area { position: absolute !important; inset: 0 auto auto 0; width: 100%; padding: 12mm; background: #fff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
