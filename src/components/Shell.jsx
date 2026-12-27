@@ -3,17 +3,17 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import Header, { MobileBar } from './Header';
 import Footer from './Footer';
-import SeasonLayer from './Season';
+import Floating from './Floating';
 import { CartDrawer, SearchOverlay, AuthModal, Toasts, DemoGuide } from './Overlays';
 import { QuickView } from './Product';
 import { useStore, STORE_KEY, markStorageReady } from '@/lib/store';
-import { useSeason } from '@/lib/hooks';
-
-const VARS = ['tag', 'tag-ink', 'ribbon', 'ribbon-ink'];
+import { setCurrency } from '@/lib/format';
 
 export default function Shell({ children }) {
   const pathname = usePathname(); const admin = pathname.startsWith('/admin');
-  const season = useSeason();
+  // prices: rupees in the back office, the visitor's choice on the shop. Changing it redraws the page.
+  const currency = useStore((s) => s.currency), rate = useStore((s) => s.settings.currency?.rate), hydrated = useStore((s) => s.hydrated);
+  const cur = admin || !hydrated ? 'LKR' : currency; setCurrency(cur, rate);
 
   // load what this browser has saved, then keep every open tab in step
   useEffect(() => {
@@ -22,12 +22,6 @@ export default function Shell({ children }) {
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, []);
-
-  // dress the shop for the season
-  useEffect(() => {
-    const root = document.documentElement.style;
-    VARS.forEach((v) => (season?.vars?.[v] && !admin ? root.setProperty('--' + v, season.vars[v]) : root.removeProperty('--' + v)));
-  }, [season, admin]);
 
   // demo counter feed: a sale at the shop counter every so often, so live stock can be seen working
   useEffect(() => {
@@ -40,16 +34,16 @@ export default function Shell({ children }) {
   }, []);
 
   if (admin) return <>{children}<Toasts /></>;
-  const quiet = pathname.startsWith('/checkout') || pathname.startsWith('/order');
+  const home = pathname === '/';
   return (
-    <>
+    <div key={cur}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">Skip to content</a>
       <Header />
-      <main id="main" className="min-h-[60vh]">{children}</main>
+      <main id="main" className={home ? 'min-h-[60vh]' : 'min-h-[60vh] pt-[78px]'}>{children}</main>
       <Footer />
       <MobileBar />
       <CartDrawer /><SearchOverlay /><AuthModal /><QuickView /><Toasts /><DemoGuide />
-      <SeasonLayer quiet={quiet} />
-    </>
+      <Floating />
+    </div>
   );
 }

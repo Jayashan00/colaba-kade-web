@@ -1,0 +1,19 @@
+Banner, tile and some product photographs
+=========================================
+
+These photographs come from open store templates published on GitHub under github.com/technext
+(cozastore, coloshop, essence, fashi, karl, malefashion, winkel, wish, hexashop, eshopper, estore, eiser).
+The templates are distributed for building websites (Colorlib templates under CC BY 3.0, TemplateMo and
+others under their own free licences), and the photographs inside them are stock photographs chosen by
+the template authors.
+
+They are in this preview as PLACEHOLDERS, so the owner can see the layout with real fashion photography.
+Before the shop goes live, replace each one with the shop's own photographs in
+Admin -> Home page and offers, and Admin -> Products and stock. scripts/prepare-v4-assets.py lists exactly
+which source file fills which slot.
+
+The hero film (public/video/hero.mp4) is a slow reel cut from four of these photographs. It is not filmed
+footage. Upload the shop's own MP4 in Admin -> Home page and offers to replace it.
+
+Flags: public/flags, from the flag-icons project (MIT).
+Snowflake: public/icons/snowflake.svg, from the Lucide icon set (ISC).

@@ -28,7 +28,7 @@ export default function Dashboard() {
   const oldest = d.waiting[0];
   return (
     <>
-      <PageHead title="Today at the Kade" sub={`${dayLong(t)}${season ? `. The shop is dressed for ${season.name}.` : '.'}`} />
+      <PageHead title="Today at the Kade" sub={`${dayLong(t)}.`} />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Stat icon={Clock} label="Waiting for you" value={d.waiting.length} hot={d.waiting.length > 0} href="/admin/orders" note={oldest ? (oldest.confirmBy > t ? `Oldest: ${mmss(oldest.confirmBy - t)} left to answer` : `Oldest is ${mmss(t - oldest.confirmBy)} overdue`) : 'Nothing to confirm'} />
         <Stat icon={PackageOpen} label="To pack" value={d.toPack} href="/admin/orders" note="Confirmed, not yet packed" />

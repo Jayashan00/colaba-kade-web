@@ -5,7 +5,7 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Box, Heart, ChevronDown, ChevronRight, Truck, Banknote, ReceiptText, RotateCcw, Share2, PackageX } from 'lucide-react';
 import Viewer3D, { has3D } from '@/components/three/Viewer3D';
-import { BuyBox, MatchWith, ProductCard, SizeTable, firstColor, firstSize, whoOf } from '@/components/Product';
+import { BuyBox, MatchWith, ProductCard, SizeTable, firstColor, firstSize, whoOf, FreeTag, Instalments, BrandMark } from '@/components/Product';
 import { Price, SwingTag, Brand, Empty } from '@/components/ui';
 import { useStore, colorOf } from '@/lib/store';
 import { usePrice, useHydrated } from '@/lib/hooks';
@@ -78,10 +78,12 @@ function ProductView() {
           {three && tab === '3d' && <p className="mt-2 text-[13px] text-mute sm:pl-[88px]">Built from the real photographs of this garment. Change the colour or the size and it changes here. The ruler button lays the measurements of the chosen size on it.</p>}
         </div>
         <div>
-          <p className="text-[13px] text-mute">{cat?.name}, {product.material.toLowerCase()}</p>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-mute"><BrandMark name={product.brand} className="text-[13px] uppercase text-ink" /><span>{[cat?.name, (product.material || '').toLowerCase()].filter(Boolean).join(', ')}</span>{product.code && <span>Code: <b className="font-semibold text-ink">{product.code}</b></span>}</p>
           <h1 className="display mt-1 text-[22px] sm:text-[26px]">{product.name}</h1>
           <p className="mt-1.5 font-si text-lg text-mute">{product.si}</p>
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1"><Price product={product} big />{hydrated && pr.offer && <span className="bg-tag px-2 py-0.5 text-[13px] font-semibold text-tag-ink">{pr.offer.name}</span>}</div>
+          <FreeTag price={pr.price} className="mt-2" />
+          <Instalments price={hydrated ? pr.price : product.price} className="mt-2 !text-[13px]" />
           <p className="mt-4 max-w-[58ch] text-[17px] text-mute">{product.desc}</p>
           <div className="mt-6 border-t border-line pt-6">{color && <BuyBox product={product} color={color} setColor={(n) => { setColor(n); setShot(0); }} size={size} setSize={setSize} imgRef={media} guide />}</div>
           <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">

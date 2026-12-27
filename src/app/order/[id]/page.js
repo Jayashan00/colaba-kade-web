@@ -86,6 +86,8 @@ function View() {
             {waiting && !late && <p className="mt-2 text-[15px] opacity-80">Keep this page open and it will update by itself, or come back later with your order number.</p>}
             {order.status === 'rejected' && order.payment.reason && <p className="mt-4 flex items-start gap-2 border-l-4 border-alert bg-alert/5 p-3 font-semibold"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-alert" />The shop says: {order.payment.reason}</p>}
             {order.status === 'cancelled' && order.timeline.at(-1)?.note && <p className="mt-4 flex items-start gap-2 font-semibold"><XCircle className="mt-0.5 h-5 w-5 shrink-0" />{order.timeline.at(-1).note}</p>}
+            {order.gifts?.length > 0 && <div className="mt-5 rounded-xl border-2 border-dashed border-current p-4"><p className="text-[13px] font-bold uppercase tracking-[.12em]">Your gift voucher{order.gifts.length > 1 ? 's' : ''}</p>{order.gifts.map((g) => <p key={g.code} className="mt-2 flex flex-wrap items-baseline gap-x-3"><span className="text-[22px] font-extrabold tracking-[.1em]">{g.code}</span><span className="tabnum">{rs(g.amount)}</span></p>)}<p className="mt-2 text-[14px] opacity-80">Send the code to the person you are giving it to. They type it at checkout, and it can be used in parts.</p></div>}
+            {order.items.some((i) => i.gift) && !order.gifts?.length && order.status === 'awaiting' && <p className="mt-4 text-[15px] opacity-80">Your voucher code will show here as soon as the shop confirms the payment.</p>}
             {order.status === 'delivered' && order.points > 0 && <p className="mt-4 flex items-center gap-2 font-semibold"><Award className="h-5 w-5" />{order.points} loyalty points added to your account.</p>}
           </div>
           {live && !waiting && (
@@ -132,6 +134,8 @@ function View() {
             <dl className="grid gap-1.5 border-t border-dashed border-ink px-5 py-4 text-[15px]">
               <div className="flex justify-between"><dt>Items</dt><dd className="tabnum">{rs(order.subtotal)}</dd></div>
               {order.discount > 0 && <div className="flex justify-between"><dt>Code {order.coupon}</dt><dd className="tabnum">− {rs(order.discount)}</dd></div>}
+              {order.giftUsed > 0 && <div className="flex justify-between"><dt>Gift voucher {order.giftCode}</dt><dd className="tabnum">− {rs(order.giftUsed)}</dd></div>}
+              {order.pointsUsed > 0 && <div className="flex justify-between"><dt>{order.pointsUsed} reward points</dt><dd className="tabnum">− {rs(order.pointsUsed)}</dd></div>}
               <div className="flex justify-between"><dt>{order.method === 'pickup' ? 'Collect at the shop' : 'Delivery'}</dt><dd className="tabnum">{order.deliveryFee ? rs(order.deliveryFee) : 'Free'}</dd></div>
               <div className="mt-1 flex items-baseline justify-between border-t border-line pt-2.5"><dt className="text-lg font-semibold">Total</dt><dd className="text-[30px] font-bold leading-none tabnum">{rs(order.total)}</dd></div>
             </dl>

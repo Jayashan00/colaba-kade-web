@@ -1,5 +1,11 @@
-export const rs = (n) => 'Rs ' + Math.round(Number(n) || 0).toLocaleString('en-LK');
-export const rs2 = (n) => 'Rs ' + (Number(n) || 0).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Prices are kept in rupees. A visitor can ask to see them in US dollars; the order is still charged in rupees.
+let CUR = { code: 'LKR', rate: 300 };
+export const setCurrency = (code, rate) => { CUR = { code: code === 'USD' ? 'USD' : 'LKR', rate: Number(rate) > 0 ? Number(rate) : CUR.rate }; };
+export const currencyCode = () => CUR.code;
+const usd = (n) => '$' + ((Number(n) || 0) / CUR.rate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const lkr = (n) => 'Rs ' + Math.round(Number(n) || 0).toLocaleString('en-LK');
+export const rs = (n) => (CUR.code === 'USD' ? usd(n) : lkr(n));
+export const rs2 = (n) => (CUR.code === 'USD' ? usd(n) : 'Rs ' + (Number(n) || 0).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 export const cls = (...a) => a.filter(Boolean).join(' ');
 const D = (t) => new Date(t);
 export const day = (t) => D(t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });

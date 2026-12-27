@@ -9,7 +9,7 @@ const BASE = Date.UTC(2026, 11, 20);
 
 export function buildProducts() {
   const r = rng(29); let seq = 0;
-  return PRODUCTS.map((p, i) => {
+  return [...PRODUCTS.map((p, i) => {
     const sizes = p.sizes.length ? p.sizes : [''];
     const variants = [];
     p.colors.forEach((c) => sizes.forEach((s) => {
@@ -18,31 +18,30 @@ export function buildProducts() {
     }));
     if (!variants.some((v) => v.stock > 2)) variants[0].stock = 7; // every demo product keeps something on the shelf
     return {
-      id: p.id, slug: p.slug, name: p.name, si: p.si, categoryId: p.cat, dept: p.dept, brand: p.brand, material: p.material, unit: p.unit,
+      id: p.id, slug: p.slug, code: p.ref, name: p.name, si: p.si, categoryId: p.cat, dept: p.dept, brand: p.brand, material: p.material, unit: p.unit,
       price: p.price, mrp: p.mrp, sizes: p.sizes, chart: p.chart, fit: p.fit, lenCm: p.fit === 'bottom' ? 104 : 94, desc: p.desc,
       // front/back/alt are the photographs; cut holds ready-made cut-outs for the 3D view (made on upload for the shop's own photos)
       colors: p.colors.map((c) => ({ name: c.name, hex: c.hex, front: c.front, back: c.back || '', alt: c.alt || '', cut: c.cut || null })),
-      model3d: { enabled: true, mode: 'auto' }, variants, tags: p.tags || [], published: true, createdAt: BASE - i * 36e5 * 31, sold: Math.floor(r() * 80) + 4,
+      model3d: { enabled: p.colors.some((c) => c.cut?.front), mode: 'auto' }, variants, tags: p.tags || [], published: true, createdAt: BASE - ((i * 17) % PRODUCTS.length) * 36e5 * 31, sold: Math.floor(r() * 80) + 4,
     };
-  });
+  }), giftProduct()];
+}
+export const GIFT_AMOUNTS = [1000, 2500, 5000, 10000];
+export const GIFT_DESIGNS = [['Navy', '#16224f'], ['Purple', '#5b2a86'], ['Red', '#b3202a'], ['Green', '#0f6b46']];
+export function giftProduct() {
+  const variants = [];
+  GIFT_DESIGNS.forEach(([name]) => GIFT_AMOUNTS.forEach((a) => variants.push({ id: `gift.${kebab(name)}.${a}`, color: name, size: 'Rs ' + a.toLocaleString('en-LK'), price: a, stock: 999, barcode: '', sku: 'GIFT-' + a })));
+  return { id: 'p-gift-voucher', slug: 'gift-voucher', code: 'KK GIFT', name: 'Gift voucher', si: 'තෑගි වවුචරය', categoryId: 'gift', dept: 'gift', brand: 'Kolamba Kade', material: '', unit: 'pcs', price: GIFT_AMOUNTS[0], mrp: 0, sizes: GIFT_AMOUNTS.map((a) => 'Rs ' + a.toLocaleString('en-LK')), chart: '', fit: 'gift', desc: 'A Kolamba Kade gift voucher.',
+    colors: GIFT_DESIGNS.map(([name, hex]) => ({ name, hex, front: `/gift/${kebab(name)}.webp`, back: '', alt: '', cut: null })), model3d: { enabled: false }, variants, tags: [], published: false, createdAt: BASE, sold: 0 };
 }
 export const SEED_CATEGORIES = CATEGORIES.map((c, i) => ({ ...c, order: i }));
 
 export const SEED_OFFERS = [
-  { id: 'of-week', name: 'This week only', type: 'percent', value: 20, scope: 'product', targets: ['p-rain-jacket', 'p-lace-midi-skirt', 'p-ladies-pullover-hoodie', 'p-full-length-leggings', 'p-cargo-trousers', 'p-wide-leg-trousers'], season: '', active: true, weekly: true },
-  { id: 'of-xmas', name: 'Christmas week', type: 'percent', value: 15, scope: 'category', targets: ['outer'], season: 'christmas', active: true },
-  { id: 'of-school', name: 'New term', type: 'percent', value: 10, scope: 'category', targets: ['tshirts'], season: 'school', active: true },
-  { id: 'of-eid', name: 'Eid collection', type: 'percent', value: 10, scope: 'category', targets: ['tops', 'outer'], season: 'eid', active: true },
-  { id: 'of-avurudu', name: 'Avurudu deals', type: 'percent', value: 12, scope: 'category', targets: ['tshirts', 'tops'], season: 'avurudu', active: true },
-  { id: 'of-vesak', name: 'Vesak', type: 'percent', value: 10, scope: 'category', targets: ['tshirts'], season: 'vesak', active: true },
-  { id: 'of-deepavali', name: 'Deepavali', type: 'percent', value: 10, scope: 'category', targets: ['tops'], season: 'deepavali', active: true },
-  { id: 'of-mega', name: 'Mega sale', type: 'percent', value: 20, scope: 'all', targets: [], season: 'megasale', active: true },
+  { id: 'of-week', name: 'This week only', type: 'percent', value: 20, scope: 'product', targets: ['p-rain-jacket', 'p-lace-midi-skirt', 'p-ladies-pullover-hoodie', 'p-full-length-leggings', 'p-cargo-trousers', 'p-wide-leg-trousers', 'p-day-backpack', 'p-floral-slip-dress'], active: true, weekly: true },
 ];
 export const SEED_COUPONS = [
-  { code: 'KADE500', type: 'amount', value: 500, minSpend: 7500, season: '', active: true, note: 'Rs 500 off orders over Rs 7,500' },
-  { code: 'NATHTHAL', type: 'percent', value: 10, minSpend: 0, season: 'christmas', active: true, note: '10% off the whole bag at Christmas' },
-  { code: 'AVURUDU', type: 'amount', value: 500, minSpend: 7500, season: 'avurudu', active: true, note: 'Rs 500 off over Rs 7,500 at Avurudu' },
-  { code: 'LOVE10', type: 'percent', value: 10, minSpend: 0, season: 'valentine', active: true, note: "10% off for Valentine's" },
+  { code: 'KADE500', type: 'amount', value: 500, minSpend: 7500, active: true, note: 'Rs 500 off orders over Rs 7,500' },
+  { code: 'HELLO10', type: 'percent', value: 10, minSpend: 0, active: true, note: '10% off the whole bag' },
 ];
 
 // Demo order history so the admin panel has something to show. Cleared in Admin → Settings.

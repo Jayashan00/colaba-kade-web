@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { X, ShoppingBag, Trash2, Truck, Search, Check, AlertCircle, Tag, Award, CornerDownLeft, ListChecks, ArrowUpRight, Eye, EyeOff } from 'lucide-react';
 import { Drawer, Modal, Qty, Field } from './ui';
 import { useStore } from '@/lib/store';
-import { useCart, useSeason, useLockScroll, useEscape } from '@/lib/hooks';
+import { useCart, useLockScroll, useEscape } from '@/lib/hooks';
 import { rs, cls, phoneOk } from '@/lib/format';
 import { DEMO_ADMIN } from '@/config/shop';
 
@@ -179,21 +179,23 @@ export function Toasts() {
 
 // ---------- a short guide for whoever is reviewing this preview ----------
 export function DemoGuide() {
-  const open = useStore((s) => s.guideOpen), ui = useStore((s) => s.ui), demo = useStore((s) => s.settings.demo), setSeason = useStore((s) => s.setSeason); const season = useSeason();
+  const open = useStore((s) => s.guideOpen), ui = useStore((s) => s.ui), demo = useStore((s) => s.settings.demo);
   if (!demo) return null;
   const steps = [
-    ['Turn a garment in 3D', 'Open the track jacket. Drag it round to the back, change the colour, pick a size and press the ruler to see its measurements on the garment.', '/product/track-jacket'],
+    ['Walk the 3D showroom', 'Turn a garment on its hanger, spin the collection, open the shelf wall and switch it to After dark, then tap a look to buy the whole outfit.', '/showroom'],
+    ['Check a size on the garment', 'Open the track jacket, change the colour, pick a size and press the ruler to see its measurements on the garment.', '/product/track-jacket'],
     ['Put an outfit together', 'Match a top with a bottom in the fitting room and see how the colours sit together.', '/fitting-room'],
     ['Order with a practice bank slip', 'At checkout choose bank transfer and press “Use a practice slip”. Try the wrong-amount one too.', '/shop'],
     ['Answer the order as the shop', `Open the admin panel in a second tab. Sign in with ${DEMO_ADMIN.email} and ${DEMO_ADMIN.password}. The bell rings when an order lands.`, '/admin'],
-    ['Add your own product photos', 'In Products, add a product and upload a front and a back photo of a garment on its own. It is cut out and turned into 3D while you watch, and you can add more colours without new photos.', '/admin/products'],
-    ['Change the season', 'In the admin panel, Seasons & offers switches the whole shop to Avurudu, Vesak, Eid and more.', '/admin/seasons'],
+    ['Add your own product', 'In Products, add a product with a front and a back photo of the garment on its own. It is cut out, turned into 3D and placed in the menu, the rows and the showroom while you watch.', '/admin/products'],
+    ['Change the home page', 'In Home page and offers, swap the film, any banner or tile for the shop’s own, and edit the words.', '/admin/home'],
+    ['Buy and spend a gift voucher', 'Add a voucher to the bag, approve the order in the admin panel, then use the code on the order page at the next checkout.', '/gift-cards'],
   ];
   return (
     <>
-      <button type="button" onClick={() => ui({ guideOpen: true })} aria-label="Preview guide" className="fixed bottom-[78px] right-3 z-40 flex items-center gap-2 rounded-full border border-line bg-paper p-2.5 text-[13px] font-medium shadow-card hover:bg-ink hover:text-paper sm:left-3 sm:right-auto sm:bottom-[74px] sm:px-3.5 sm:py-2 lg:bottom-4 lg:left-4"><ListChecks className="h-4 w-4" /><span className="hidden sm:inline">Preview guide</span></button>
+      <button type="button" onClick={() => ui({ guideOpen: true })} aria-label="Preview guide" className="fixed bottom-[70px] left-3 z-40 flex items-center gap-2 rounded-full border border-line bg-paper p-2.5 text-[13px] font-medium shadow-card hover:bg-ink hover:text-paper sm:px-3.5 sm:py-2 lg:bottom-5 lg:left-5"><ListChecks className="h-4 w-4" /><span className="hidden sm:inline">Preview guide</span></button>
       <Drawer open={open} onClose={() => ui({ guideOpen: false })} side="left" label="Preview guide" width="max-w-[420px]">
-        <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-line px-5"><h2 className="text-[20px] font-semibold">Six things to try</h2><button onClick={() => ui({ guideOpen: false })} aria-label="Close guide" className="grid h-11 w-11 place-items-center hover:bg-chalk"><X className="h-5 w-5" /></button></div>
+        <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-line px-5"><h2 className="text-[20px] font-semibold">Eight things to try</h2><button onClick={() => ui({ guideOpen: false })} aria-label="Close guide" className="grid h-11 w-11 place-items-center hover:bg-chalk"><X className="h-5 w-5" /></button></div>
         <div className="flex-1 overflow-y-auto p-5">
           <p className="text-[15px] text-mute">This is a working preview. Orders, stock and settings are kept in this browser only, so feel free to press everything.</p>
           <ol className="mt-5 grid gap-3">
@@ -204,10 +206,6 @@ export function DemoGuide() {
               </Link></li>
             ))}
           </ol>
-          <div className="mt-6 border-t border-line pt-5">
-            <p className="text-[13px] font-semibold">Quick look at a season</p>
-            <div className="mt-2 flex flex-wrap gap-2">{[['auto', 'By calendar'], ['christmas', 'Christmas'], ['avurudu', 'Avurudu'], ['vesak', 'Vesak'], ['eid', 'Eid'], ['megasale', 'Mega sale'], ['off', 'None']].map(([id, label]) => { const on = id === 'auto' ? useStore.getState().season.mode === 'auto' : id === 'off' ? useStore.getState().season.mode === 'off' : useStore.getState().season.mode === 'manual' && season?.id === id; return <button key={id} onClick={() => { setSeason(id === 'auto' ? { mode: 'auto' } : id === 'off' ? { mode: 'off' } : { mode: 'manual', manual: id }); ui({ popupSeen: { ...useStore.getState().popupSeen, [id]: false } }); }} className={cls('chip', on ? 'border-ink bg-ink text-paper' : 'hover:border-ink')}>{label}</button>; })}</div>
-          </div>
         </div>
       </Drawer>
     </>

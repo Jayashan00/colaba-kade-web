@@ -3,47 +3,82 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Heart, Box, Plus, Ruler, ShoppingBag, Check, Store, ArrowRight } from 'lucide-react';
+import { Heart, Box, Plus, Ruler, ShoppingBag, Check, Store, ArrowRight, Truck } from 'lucide-react';
+import { Pic } from './Media';
+import { BRAND_FONT } from '@/lib/site';
 import { Price, SwingTag, LiveDot, Qty, Swatch, Modal } from './ui';
 import { useStore, variantOf, colorOf, totalStock, priceOf } from '@/lib/store';
 import { usePrice, usePulse, useSeason, useHydrated } from '@/lib/hooks';
 import { CHARTS, recommend, ROOM_TEXT, inch } from '@/lib/sizing';
 import { pair } from '@/lib/colour';
 import { flyToBag } from '@/lib/fly';
-import { rs, cls } from '@/lib/format';
+import { rs, rs2, cls } from '@/lib/format';
 
 export const whoOf = (p) => (p.dept === 'kids' ? 'kids' : p.dept === 'men' ? 'men' : 'women');
 export const firstColor = (p) => p.colors.find((c) => p.variants.some((v) => v.color === c.name && v.stock > 0))?.name || p.colors[0].name;
 export const firstSize = (p, color, prefer) => { const vs = p.variants.filter((v) => v.color === color); if (prefer && vs.some((v) => v.size === prefer && v.stock > 0)) return prefer; return (vs.find((v) => v.stock > 0) || vs[0])?.size || ''; };
 
-// ---------- card ----------
-export function ProductCard({ product }) {
-  const pr = usePrice(product); const hydrated = useHydrated();
-  const wished = useStore((s) => s.wishlist.includes(product.id)), toggleWish = useStore((s) => s.toggleWish), ui = useStore((s) => s.ui);
-  const [ci, setCi] = useState(0); const c = product.colors[ci] || product.colors[0];
-  const stock = totalStock(product); const isNew = product.tags.includes('new'); const second = c.cut?.front || c.back || c.alt, cut = !!c.cut?.front;
+// ---------- the small lines under a price ----------
+// "Free Delivery" tag: shown when this item alone reaches the shop's free-delivery amount
+export function FreeTag({ price, className = '' }) {
+  const over = useStore((s) => s.settings.delivery.freeOver);
+  if (!(price >= over)) return null;
+  return <span className={cls('inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#1f9d4d]', className)}><Truck className="h-[15px] w-[15px]" fill="currentColor" strokeWidth={1.4} />Free Delivery</span>;
+}
+// "or pay in 3 x Rs 631.66 with KOKO": one line for every instalment partner the shop has switched on
+export function Instalments({ price, className = '', light = false }) {
+  const list = useStore((s) => s.settings.instalments) || []; const [tip, setTip] = useState(null);
+  const on = list.filter((x) => x.on && x.parts > 1); if (!on.length || !price) return null;
+  const name = (x) => (x.logo ? <Pic src={x.logo} alt={x.name} className="inline-block h-[15px] w-auto align-[-3px]" /> : <b className="font-extrabold tracking-tight" style={{ color: light ? '#fff' : x.color }}>{x.name}</b>);
   return (
-    <article className="group relative text-center">
-      <div className="relative overflow-hidden">
+    <ul className={cls('grid gap-[3px] text-[11.5px] leading-snug', light ? 'text-white/80' : 'text-mute', className)}>
+      {on.map((x) => { const part = <b className={cls('font-semibold', light ? 'text-white' : 'text-ink')}>{rs2(price / x.parts)}</b>; return (
+        <li key={x.id} className="relative">
+          {x.style === 'cashback' ? <>{x.parts} X {part} or <b className={cls('font-semibold', light ? 'text-white' : 'text-ink')}>{x.cashback}% Cashback</b> with {name(x)}</> : x.style === 'upto' ? <>or up to {x.parts} x {part} with {name(x)}</> : <>or pay in {x.parts} x {part} with {name(x)}</>}
+          {' '}<button type="button" aria-label={`About paying with ${x.name}`} aria-expanded={tip === x.id} onClick={(e) => { e.preventDefault(); setTip(tip === x.id ? null : x.id); }} onBlur={() => setTip(null)} className="inline-grid h-[14px] w-[14px] place-items-center rounded-full bg-ink align-[-2px] text-[9px] font-bold text-paper">i</button>
+          {tip === x.id && <span role="tooltip" className="absolute left-0 top-full z-20 mt-1 w-60 rounded-lg bg-ink p-3 text-left text-[12px] font-normal leading-snug text-paper shadow-pop">{x.info}</span>}
+        </li>); })}
+    </ul>
+  );
+}
+export const BrandMark = ({ name, className = '' }) => { const b = useStore((s) => s.site.brands)?.find((x) => x.name === name); if (!name || !b) return null; return b.logo ? <Pic src={b.logo} alt={name} className={cls('h-5 w-auto', className)} /> : <span className={cls('text-[12px] leading-none', BRAND_FONT[b.font] || BRAND_FONT.sans, className)}>{name}</span>; };
+
+// ---------- card ----------
+export function ProductCard({ product, sizes = true, tone = 'light' }) {
+  const pr = usePrice(product); const hydrated = useHydrated();
+  const wished = useStore((s) => s.wishlist.includes(product.id)), toggleWish = useStore((s) => s.toggleWish), ui = useStore((s) => s.ui), addToCart = useStore((s) => s.addToCart), toast = useStore((s) => s.toast);
+  const [ci, setCi] = useState(0); const c = product.colors[ci] || product.colors[0]; const pic = useRef(null);
+  const stock = totalStock(product); const isNew = product.tags.includes('new'); const second = c.cut?.front || c.back || c.alt, cut = !!c.cut?.front;
+  const mine = product.variants.filter((v) => v.color === c.name && v.size);
+  const quickAdd = (v) => { if (!addToCart(product.id, v.id, 1)) return; flyToBag(c.cut?.front || c.front, pic.current); toast(`${product.name}, ${[c.name, v.size].filter(Boolean).join(', ')} is in your bag`); };
+  const dark = tone === 'dark';
+  return (
+    <article className="group relative text-left">
+      <div ref={pic} className="relative overflow-hidden">
         <Link href={`/product/${product.slug}${ci ? `?colour=${encodeURIComponent(c.name)}` : ''}`} className={cls('studio relative block aspect-[4/5]', product.fit === 'bottom' && 'bottom')} aria-label={product.name}>
-          <img src={c.front} alt={`${product.name}, ${c.name}`} loading="lazy" className={cls('absolute inset-0 h-full w-full transition-all duration-500 group-hover:scale-[1.03]', second && 'lg:group-hover:opacity-0')} />
+          <img src={c.front} alt={`${product.name}, ${c.name}`} loading="lazy" className={cls('absolute inset-0 h-full w-full transition-all duration-500 group-hover:scale-[1.04]', second && 'lg:group-hover:opacity-0')} />
           {second && <span className="absolute inset-0 hidden bg-[#f4f4f4] opacity-0 transition-opacity duration-500 lg:block lg:group-hover:opacity-100"><img src={second} alt="" loading="lazy" className={cls('h-full w-full', cut && '!object-contain p-7')} /></span>}
         </Link>
         <span className="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1">
           {hydrated && pr.pct > 0 && <SwingTag>-{pr.pct}%</SwingTag>}
-          {isNew && <span className="bg-paper px-2 py-1 text-[12px] font-medium leading-none shadow-sm">New</span>}
+          {isNew && <span className="bg-paper px-2 py-1 text-[12px] font-semibold leading-none shadow-sm">New</span>}
         </span>
-        <button type="button" onClick={() => toggleWish(product.id)} aria-label={wished ? 'Remove from saved' : 'Save for later'} aria-pressed={wished} className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-paper/95 shadow-sm hover:bg-paper"><Heart className={cls('h-[17px] w-[17px]', hydrated && wished && 'fill-alert text-alert')} strokeWidth={1.6} /></button>
-        {product.model3d?.enabled && <span className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-paper/95 px-2 py-1 text-[11px] font-medium shadow-sm"><Box className="h-3.5 w-3.5" />3D view</span>}
-        {hydrated && stock === 0 ? <span className="absolute inset-x-0 bottom-0 bg-ink/85 py-2 text-[13px] font-medium text-paper">Sold out</span>
-          : <button type="button" onClick={() => ui({ quick: product.id })} className="absolute inset-x-2 bottom-2 hidden translate-y-3 items-center justify-center gap-2 bg-paper py-2.5 text-[13px] font-medium opacity-0 shadow-card transition-all duration-200 hover:bg-ink hover:text-paper focus:translate-y-0 focus:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 lg:flex"><ShoppingBag className="h-4 w-4" />Quick add</button>}
+        <button type="button" onClick={() => toggleWish(product.id)} aria-label={wished ? 'Remove from saved' : 'Save for later'} aria-pressed={wished} className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-paper/95 shadow-sm hover:bg-paper"><Heart className={cls('h-[17px] w-[17px] text-ink', hydrated && wished && 'fill-alert text-alert')} strokeWidth={1.6} /></button>
+        <span className="pointer-events-none absolute inset-x-2 bottom-2 flex items-end justify-between gap-2 text-ink">
+          <BrandMark name={product.brand} className="max-w-[60%] truncate uppercase text-ink/80" />
+          {product.model3d?.enabled && <span className="ml-auto flex items-center gap-1 rounded-full bg-paper/95 px-2 py-1 text-[11px] font-semibold shadow-sm"><Box className="h-3.5 w-3.5" />3D</span>}
+        </span>
+        {hydrated && stock === 0 ? <span className="absolute inset-x-0 bottom-0 bg-ink/85 py-2 text-center text-[13px] font-medium text-paper">Sold out</span>
+          : <button type="button" onClick={() => ui({ quick: product.id })} className="absolute inset-x-2 bottom-10 hidden translate-y-3 items-center justify-center gap-2 bg-paper py-2.5 text-[13px] font-semibold text-ink opacity-0 shadow-card transition-all duration-200 hover:bg-ink hover:text-paper focus:translate-y-0 focus:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 lg:flex"><ShoppingBag className="h-4 w-4" />Quick view</button>}
       </div>
-      <div className="px-1 pt-3">
-        <Link href={`/product/${product.slug}`} className="block text-[14px] leading-snug hover:underline">{product.name}</Link>
-        <Price product={product} className="mt-1 justify-center" />
-        {product.colors.length > 1 && <div className="mt-2 flex items-center justify-center gap-1.5">{product.colors.slice(0, 5).map((x, i) => <button key={x.name} type="button" title={x.name} aria-label={`Show ${x.name}`} onMouseEnter={() => setCi(i)} onClick={() => setCi(i)} className={cls('h-[18px] w-[18px] rounded-full border', i === ci ? 'border-ink ring-1 ring-ink ring-offset-1' : 'border-black/15')} style={{ background: x.hex }} />)}</div>}
-        {hydrated && stock > 0 && stock <= 4 && <p className="mt-1 text-[12px] font-medium text-alert">Only {stock} left</p>}
-        <button type="button" onClick={() => ui({ quick: product.id })} className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-medium underline underline-offset-4 lg:hidden"><Plus className="h-3.5 w-3.5" />Quick add</button>
+      <div className="pt-3">
+        <FreeTag price={pr.price} className="mb-1" />
+        <Link href={`/product/${product.slug}`} className="block text-[14.5px] font-semibold leading-snug hover:underline">{product.name}</Link>
+        <Price product={product} className="mt-1" />
+        <Instalments price={hydrated ? pr.price : product.price} className="mt-1.5" light={dark} />
+        {product.colors.length > 1 && <div className="mt-2.5 flex items-center gap-1.5">{product.colors.slice(0, 6).map((x, i) => <button key={x.name} type="button" title={x.name} aria-label={`Show ${x.name}`} onMouseEnter={() => setCi(i)} onClick={() => setCi(i)} className={cls('h-[17px] w-[17px] rounded-full border', i === ci ? 'border-ink ring-1 ring-ink ring-offset-1' : 'border-black/20')} style={{ background: x.hex }} />)}</div>}
+        {sizes && mine.length > 0 && <div className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Add a size to your bag">{mine.map((v) => { const out = hydrated && v.stock <= 0; return <button key={v.id} type="button" disabled={out} onClick={() => quickAdd(v)} title={out ? `${v.size} is sold out` : `Add ${v.size} to your bag`} className={cls('h-[30px] min-w-[32px] border px-1.5 text-[12px] font-medium transition-colors', out ? 'cursor-not-allowed border-line text-mute/60 line-through' : dark ? 'border-white/40 hover:bg-white hover:text-ink' : 'border-[#c9c9c9] text-navy hover:border-navy hover:bg-navy hover:text-white')}>{v.size}</button>; })}</div>}
+        {hydrated && stock > 0 && stock <= 4 && <p className="mt-1.5 text-[12px] font-semibold text-alert">Only {stock} left</p>}
       </div>
     </article>
   );

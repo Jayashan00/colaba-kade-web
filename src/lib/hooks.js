@@ -1,20 +1,18 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore, priceOf, cartView } from './store';
-import { resolveSeason } from './seasons';
 
 export const useHydrated = () => useStore((s) => s.hydrated);
 // 0 until the page has mounted, so server and browser render the same first frame
 export function useNow(every = 1000) { const [n, setN] = useState(0); useEffect(() => { setN(Date.now()); const t = setInterval(() => setN(Date.now()), every); return () => clearInterval(t); }, [every]); return n; }
-export function useSeason() {
-  const season = useStore((s) => s.season), hydrated = useHydrated();
-  return useMemo(() => (hydrated ? resolveSeason(season, new Date()) : null), [season, hydrated]);
-}
-export function usePrice(p) { const offers = useStore((s) => s.offers); const season = useSeason(); return useMemo(() => (p ? priceOf(p, offers, season?.id) : { price: 0, was: 0, pct: 0 }), [p, offers, season]); }
+// the shop no longer changes its look by season; kept so older pages that ask for it get "none"
+export const useSeason = () => null;
+export const useSite = () => useStore((s) => s.site);
+export function usePrice(p) { const offers = useStore((s) => s.offers); return useMemo(() => (p ? priceOf(p, offers) : { price: 0, was: 0, pct: 0 }), [p, offers]); }
 export function useCart() {
   const cart = useStore((s) => s.cart), products = useStore((s) => s.products), offers = useStore((s) => s.offers), coupons = useStore((s) => s.coupons), coupon = useStore((s) => s.coupon), settings = useStore((s) => s.settings);
-  const season = useSeason();
-  return useMemo(() => cartView({ cart, products, offers, coupons, coupon, settings }, season?.id), [cart, products, offers, coupons, coupon, settings, season]);
+  const gift = useStore((s) => s.gift), giftCards = useStore((s) => s.giftCards), usePoints = useStore((s) => s.usePoints), users = useStore((s) => s.users), sessionUserId = useStore((s) => s.sessionUserId);
+  return useMemo(() => cartView({ cart, products, offers, coupons, coupon, settings, gift, giftCards, usePoints, users, sessionUserId }), [cart, products, offers, coupons, coupon, settings, gift, giftCards, usePoints, users, sessionUserId]);
 }
 // true for a moment after `value` changes (used to flash live stock updates coming from the shop counter)
 export function usePulse(value, ms = 2600) {

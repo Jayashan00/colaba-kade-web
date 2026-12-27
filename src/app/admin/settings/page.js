@@ -20,6 +20,16 @@ export default function SettingsAdmin() {
   return (
     <>
       <PageHead title="Settings" sub="How the shop presents itself, delivers and takes payment." />
+      <Card title="Pay in instalments lines" className="mb-3">
+        <p className="mb-2 text-[13px] text-mute">Each partner you switch on adds a line under every price, like “or pay in 3 x Rs 631.66 with KOKO”. <b className="text-ink">Switch a partner on only once the shop has a merchant account with it.</b> In this preview the lines are for show; paying through a partner is connected in the build phase.</p>
+        <div className="grid gap-2 lg:grid-cols-3">{(s.instalments || []).map((x) => { const put = (patch) => setSettings({ instalments: s.instalments.map((y) => (y.id === x.id ? { ...y, ...patch } : y)) }); return (
+          <div key={x.id} className="grid gap-2 border border-line p-3">
+            <div className="flex items-center justify-between gap-3"><input aria-label="Partner name" className="field py-1.5 font-bold" value={x.name} onChange={(e) => put({ name: e.target.value })} /><Toggle on={x.on} onChange={(v) => put({ on: v })} label={`${x.name} line`} /></div>
+            <div className="grid grid-cols-2 gap-2 text-[13px]"><label>Payments<input className="field mt-1 py-1.5 text-center tabnum" inputMode="numeric" value={x.parts} onChange={(e) => put({ parts: Math.max(2, Math.min(12, num(e.target.value))) })} /></label><label>Wording<select className="field mt-1 py-1.5" value={x.style} onChange={(e) => put({ style: e.target.value })}><option value="pay">or pay in 3 x …</option><option value="cashback">3 X … or cashback</option><option value="upto">or up to 4 x …</option></select></label></div>
+            {x.style === 'cashback' && <label className="text-[13px]">Cashback percent<input className="field mt-1 py-1.5 text-center tabnum" inputMode="numeric" value={x.cashback || 0} onChange={(e) => put({ cashback: num(e.target.value) })} /></label>}
+            <label className="text-[13px]">What the small “i” says<textarea className="field mt-1 py-1.5" rows={2} value={x.info || ''} onChange={(e) => put({ info: e.target.value })} /></label>
+          </div>); })}</div>
+      </Card>
       <div className="grid gap-3 xl:grid-cols-2">
         <Card title="Shop details">
           <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); setSettings({ shop }); toast('Shop details saved'); }}>
@@ -35,6 +45,10 @@ export default function SettingsAdmin() {
         <Card title="Confirming orders">
           <Row label="Promise an answer within" hint="Customers see a countdown for this long after ordering."><span className="flex items-center gap-2"><input aria-label="Minutes" className="field w-16 py-1.5 text-center tabnum" inputMode="numeric" value={s.confirmMinutes} onChange={(e) => setSettings({ confirmMinutes: Math.max(1, Math.min(120, num(e.target.value))) })} />minutes</span></Row>
           <Row label="Ring the bell for a new order" hint="Plays in any open admin page."><Toggle on={s.sound} onChange={(v) => setSettings({ sound: v })} label="Order bell" /></Row>
+          <Row label="Chat button" hint="The green WhatsApp button on every page. It opens a chat with the shop's WhatsApp number."><Toggle on={s.chat !== false} onChange={(v) => setSettings({ chat: v })} label="Chat button" /></Row>
+          <Row label="Rewards button" hint="Opens the points panel for the customer."><Toggle on={s.rewardsButton !== false} onChange={(v) => setSettings({ rewardsButton: v })} label="Rewards button" /></Row>
+          <Row label="Show prices in US dollars too" hint="Adds the currency switch. Orders are still charged in rupees."><Toggle on={!!s.currency?.usd} onChange={(v) => setSettings({ currency: { ...s.currency, usd: v } })} label="US dollar prices" /></Row>
+          <Row label="Rupees to one US dollar"><input aria-label="Rupees to one US dollar" className="field w-24 py-1.5 text-center tabnum" inputMode="numeric" value={s.currency?.rate || 300} onChange={(e) => setSettings({ currency: { ...s.currency, rate: num(e.target.value) || 1 } })} /></Row>
           <Row label="Loyalty points" hint="The same points the POS gives at the counter."><Toggle on={s.loyalty.enabled} onChange={(v) => setSettings({ loyalty: { ...s.loyalty, enabled: v } })} label="Loyalty points" /></Row>
           <Row label="One point for every"><span className="flex items-center gap-2">Rs<input aria-label="Rupees per point" className="field w-20 py-1.5 text-center tabnum" inputMode="numeric" value={s.loyalty.rsPerPoint} onChange={(e) => setSettings({ loyalty: { ...s.loyalty, rsPerPoint: Math.max(1, num(e.target.value)) } })} />spent</span></Row>
         </Card>

@@ -8,7 +8,7 @@ import { Field, Empty, Brand } from '@/components/ui';
 import { useStore, useUser } from '@/lib/store';
 import { useCart, useSeason, useHydrated } from '@/lib/hooks';
 import { DISTRICTS, deliveryFee, etaFor } from '@/lib/districts';
-import { rs, cls, phoneOk, normPhone, day } from '@/lib/format';
+import { rs, lkr, cls, phoneOk, normPhone, day } from '@/lib/format';
 
 function Step({ n, title, children }) {
   return <section className="border-t border-line py-7 first:border-t-0 first:pt-0"><h2 className="flex items-baseline gap-3 text-[20px] font-semibold"><span className="display text-[26px]">{n}</span>{title}</h2><div className="mt-5">{children}</div></section>;
@@ -32,7 +32,10 @@ export default function CheckoutPage() {
   const [errors, setErrors] = useState({}); const [busy, setBusy] = useState(false); const [fail, setFail] = useState('');
   useEffect(() => { if (user) setF((x) => ({ ...x, name: x.name || user.name, phone: x.phone || user.phone, email: x.email || user.email || '', address: x.address || user.address?.address || '', city: x.city || user.address?.city || '', district: user.address?.district || x.district })); }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const up = (k) => (e) => { setF({ ...f, [k]: e.target.value }); if (errors[k]) setErrors({ ...errors, [k]: '' }); };
-  const fee = deliveryFee(settings, f.district, method, cart.afterDiscount), total = cart.afterDiscount + fee;
+  const fee = cart.digitalOnly ? 0 : deliveryFee(settings, f.district, method, cart.afterDiscount), total = cart.payable + fee;
+  const setGift = useStore((s) => s.setGift), usePts = useStore((s) => s.usePoints), dollars = useStore((s) => s.currency) === 'USD'; const [giftBox, setGiftBox] = useState('');
+  useEffect(() => { if (hydrated && total === 0 && cart.lines.length && pay !== 'cod') setPay('cod'); }, [hydrated, total, cart.lines.length, pay]);
+  useEffect(() => { if (hydrated && cart.digitalOnly && method !== 'pickup') setMethod('pickup'); }, [hydrated, cart.digitalOnly, method]);
   const eta = hydrated && method === 'delivery' ? etaFor(settings, f.district) : null;
   const known = useMemo(() => !user && phoneOk(f.phone) && users.some((u) => u.phone === normPhone(f.phone)), [users, f.phone, user]);
 
@@ -69,6 +72,7 @@ export default function CheckoutPage() {
             </div>
           </Step>
           <Step n="2" title="How should it reach you?">
+            {cart.digitalOnly ? <p className="text-[15px] text-mute">Nothing needs to be delivered. Your voucher code shows on your order page as soon as the shop confirms the payment.</p> : <>
             <div className="grid gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label="Delivery method">
               <Choice on={method === 'delivery'} onClick={() => setMethod('delivery')} icon={Truck} title="Deliver to my door" right={hydrated ? (deliveryFee(settings, f.district, 'delivery', cart.afterDiscount) ? rs(deliveryFee(settings, f.district, 'delivery', cart.afterDiscount)) : 'Free') : ''}>By courier, anywhere on the island.</Choice>
               {settings.delivery.pickup && <Choice on={method === 'pickup'} onClick={() => setMethod('pickup')} icon={Store} title="Collect at the shop" right="Free">We keep it packed at the counter for you.</Choice>}
@@ -82,6 +86,7 @@ export default function CheckoutPage() {
                 {eta && <p className="flex items-center gap-2 text-[15px] sm:col-span-2"><Clock className="h-4 w-4" />Should arrive <b>{day(eta.from)} to {day(eta.to)}</b> once the shop confirms.</p>}
               </div>
             ) : <p className="mt-4 bg-chalk p-4 text-[15px]">Collect from <b>{settings.shop.address.join(', ')}</b>. {settings.shop.hours}. We text you when it is ready.</p>}
+            </>}
           </Step>
           <Step n="3" title="How will you pay?">
             <div className="grid gap-2.5" role="radiogroup" aria-label="Payment method">
@@ -119,10 +124,20 @@ export default function CheckoutPage() {
           <dl className="grid gap-1.5 border-t border-line px-5 py-4 text-[15px]">
             <div className="flex justify-between"><dt>Items</dt><dd className="tabnum">{rs(cart.subtotal)}</dd></div>
             {cart.discount > 0 && <div className="flex justify-between font-semibold"><dt>Code {cart.coupon?.code}</dt><dd className="tabnum">− {rs(cart.discount)}</dd></div>}
-            <div className="flex justify-between"><dt>{method === 'pickup' ? 'Collect at the shop' : `Delivery to ${f.district}`}</dt><dd className="tabnum">{fee ? rs(fee) : 'Free'}</dd></div>
+            {cart.giftOff > 0 && <div className="flex justify-between font-semibold"><dt>Gift voucher {cart.gift?.code}</dt><dd className="tabnum">− {rs(cart.giftOff)}</dd></div>}
+            {cart.pointsOff > 0 && <div className="flex justify-between font-semibold"><dt>{cart.pointsOff} reward points</dt><dd className="tabnum">− {rs(cart.pointsOff)}</dd></div>}
+            <div className="flex justify-between"><dt>{cart.digitalOnly ? 'Voucher code, sent on your order page' : method === 'pickup' ? 'Collect at the shop' : `Delivery to ${f.district}`}</dt><dd className="tabnum">{fee ? rs(fee) : 'Free'}</dd></div>
             <div className="mt-2 flex items-baseline justify-between border-t border-line pt-3"><dt className="text-lg font-semibold">To pay</dt><dd className="text-[34px] font-bold leading-none tabnum">{rs(total)}</dd></div>
             {cart.saved > 0 && <p className="text-[13px] font-semibold text-live">You save {rs(cart.saved + cart.discount)} on this order.</p>}
+            {dollars && <p className="text-[13px] text-mute">Prices are shown in US dollars for you. The shop charges in Sri Lankan rupees: <b className="text-ink">{lkr(total)}</b>.</p>}
           </dl>
+          {!cart.digitalOnly && <div className="grid gap-3 border-t border-line px-5 py-4">
+            <div><label htmlFor="gift-code" className="mb-1 block text-[13px] font-semibold">Gift voucher</label>
+              {cart.gift ? <p className="flex items-center justify-between gap-3 text-[14px]"><span><b>{cart.gift.code}</b> takes {rs(cart.giftOff)} off{cart.gift.balance - cart.giftOff > 0 ? `, ${rs(cart.gift.balance - cart.giftOff)} stays on it` : ''}.</span><button type="button" className="link text-[13px] font-semibold" onClick={() => { setGift(''); setGiftBox(''); }}>Remove</button></p>
+                : <div className="flex gap-2"><input id="gift-code" className="field py-2 uppercase" placeholder="KKG-XXXX-XXXX" value={giftBox} onChange={(e) => setGiftBox(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); setGift(giftBox); } }} /><button type="button" className="btn-line min-h-[40px] shrink-0 px-4 text-[13px]" onClick={() => setGift(giftBox)}>Use</button></div>}
+              {cart.giftError && <p className="mt-1 text-[13px] font-semibold text-alert">{cart.giftError}</p>}</div>
+            {settings.loyalty.enabled && cart.pointsHave > 0 && <label className="flex cursor-pointer items-center gap-3 text-[14px]"><input type="checkbox" className="h-5 w-5 accent-black" checked={usePts} onChange={(e) => useStore.setState({ usePoints: e.target.checked })} /><span>Use my <b>{cart.pointsHave} reward points</b> ({rs(Math.min(cart.pointsHave, cart.afterDiscount - cart.giftOff))} off)</span></label>}
+          </div>}
           <div className="border-t border-line px-5 py-4">
             {fail && <p className="mb-3 flex items-start gap-2 text-[15px] font-semibold text-alert"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{fail}</p>}
             <button className="btn-ink w-full text-[17px]" disabled={busy}>{busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Lock className="h-4 w-4" />}Place order</button>

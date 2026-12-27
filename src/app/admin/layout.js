@@ -15,7 +15,7 @@ import { set as idbSet } from 'idb-keyval';
 import { rs, cls, ago, mmss } from '@/lib/format';
 import { DEMO_ADMIN } from '@/config/shop';
 
-const NAV = [['/admin', LayoutDashboard, 'Today'], ['/admin/orders', ShoppingBag, 'Orders'], ['/admin/products', Shirt, 'Products and stock'], ['/admin/seasons', CalendarDays, 'Seasons and offers'], ['/admin/customers', Users, 'Customers'], ['/admin/slip-test', ScanLine, 'Slip reader'], ['/admin/pos', Cable, 'POS link'], ['/admin/settings', Settings, 'Settings']];
+const NAV = [['/admin', LayoutDashboard, 'Today'], ['/admin/orders', ShoppingBag, 'Orders'], ['/admin/products', Shirt, 'Products and stock'], ['/admin/home', CalendarDays, 'Home page and offers'], ['/admin/customers', Users, 'Customers'], ['/admin/slip-test', ScanLine, 'Slip reader'], ['/admin/pos', Cable, 'POS link'], ['/admin/settings', Settings, 'Settings']];
 
 function Login() {
   const adminLogin = useStore((s) => s.adminLogin), demo = useStore((s) => s.settings.demo);

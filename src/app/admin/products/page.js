@@ -20,7 +20,7 @@ function toDataUrl(file, max = 820) {
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('That file is not a picture.')); }; img.src = url;
   });
 }
-const blank = () => ({ id: uid('p-'), slug: '', name: '', si: '', categoryId: 'tshirts', dept: 'men', brand: '', material: '', unit: 'pcs', price: 0, mrp: 0, sizes: ['S', 'M', 'L'], chart: 'mens-top', fit: 'top', lenCm: 94, desc: '', colors: [{ name: 'Colour 1', hex: '#888888', front: '', back: '', alt: '', cut: { front: '', back: '' } }], model3d: { enabled: true, mode: 'auto' }, variants: [], tags: ['new'], published: false, createdAt: Date.now(), sold: 0, isNew: true });
+const blank = () => ({ id: uid('p-'), code: 'KK ' + (7000 + Math.floor(Math.random() * 2900)), slug: '', name: '', si: '', categoryId: 'tshirts', dept: 'men', brand: '', material: '', unit: 'pcs', price: 0, mrp: 0, sizes: ['S', 'M', 'L'], chart: 'mens-top', fit: 'top', lenCm: 94, desc: '', colors: [{ name: 'Colour 1', hex: '#888888', front: '', back: '', alt: '', cut: { front: '', back: '' } }], model3d: { enabled: true, mode: 'auto' }, variants: [], tags: ['new'], published: false, createdAt: Date.now(), sold: 0, isNew: true });
 
 function Photo({ label, value, onChange, state }) {
   const ref = useRef(null); const toast = useStore((s) => s.toast);
@@ -52,7 +52,9 @@ function Cut({ src, label, state, onPick }) {
 }
 
 function Editor({ draft, setDraft, onClose }) {
-  const categories = useStore((s) => s.categories), saveProduct = useStore((s) => s.saveProduct), deleteProduct = useStore((s) => s.deleteProduct), toast = useStore((s) => s.toast);
+  const categories = useStore((s) => s.categories), saveProduct = useStore((s) => s.saveProduct), deleteProduct = useStore((s) => s.deleteProduct), toast = useStore((s) => s.toast), saveCategory = useStore((s) => s.saveCategory), brands = useStore((s) => s.site.brands);
+  const [newType, setNewType] = useState(null);
+  const addType = () => { const name = (newType || '').trim(); if (!name) return; const id = kebab(name); saveCategory({ id, name }); set({ categoryId: id }); setNewType(null); toast(`“${name}” added to the list of types`); };
   const [preview, setPreview] = useState(0); const [newSize, setNewSize] = useState('');
   const p = draft; const set = (patch) => setDraft({ ...p, ...patch });
   const sizes = p.sizes.length ? p.sizes : [''];
@@ -109,11 +111,15 @@ function Editor({ draft, setDraft, onClose }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Name"><input className="field" value={p.name} onChange={(e) => set({ name: e.target.value })} /></Field>
           <Field label="Name in Sinhala"><input className="field font-si" value={p.si} onChange={(e) => set({ si: e.target.value })} /></Field>
-          <Field label="Type"><select className="field" value={p.categoryId} onChange={(e) => set({ categoryId: e.target.value })}>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
+          <Field label="Type" hint="Not in the list? Choose “Add a new type”. It joins the shop menu once the product is on the shop.">
+            <select className="field" value={newType === null ? p.categoryId : '__new'} onChange={(e) => { if (e.target.value === '__new') setNewType(''); else { setNewType(null); set({ categoryId: e.target.value }); } }}>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}<option value="__new">+ Add a new type…</option></select>
+            {newType !== null && <span className="mt-2 flex gap-2"><input autoFocus className="field py-2" aria-label="Name of the new type" placeholder="For example: Handbags" value={newType} onChange={(e) => setNewType(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addType(); } }} /><button type="button" className="btn-ink min-h-[40px] shrink-0 px-4 text-[13px]" onClick={addType}>Add</button></span>}
+          </Field>
           <Field label="Department"><select className="field" value={p.dept} onChange={(e) => set({ dept: e.target.value })}>{DEPTS.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></Field>
           <Field label={p.unit === 'm' ? 'Price per metre (Rs)' : 'Price (Rs)'}><input className="field tabnum" inputMode="numeric" value={p.price || ''} onChange={(e) => set({ price: parseInt(e.target.value.replace(/\D/g, ''), 10) || 0 })} /></Field>
           <Field label="Marked price, if higher (Rs)" hint="Shown crossed out next to the price."><input className="field tabnum" inputMode="numeric" value={p.mrp || ''} onChange={(e) => set({ mrp: parseInt(e.target.value.replace(/\D/g, ''), 10) || 0 })} /></Field>
-          <Field label="Maker or brand"><input className="field" value={p.brand} onChange={(e) => set({ brand: e.target.value })} /></Field>
+          <Field label="Maker or brand" hint="Pick one of the shop's brands to show its mark on the photo."><input className="field" list="brand-list" value={p.brand} onChange={(e) => set({ brand: e.target.value })} /><datalist id="brand-list">{brands.map((b) => <option key={b.id} value={b.name} />)}</datalist></Field>
+          <Field label="Product code" hint="Shown to customers as “Code”."><input className="field" value={p.code || ''} onChange={(e) => set({ code: e.target.value })} /></Field>
           <Field label="Fabric"><input className="field" value={p.material} onChange={(e) => set({ material: e.target.value })} /></Field>
           <Field label="Description" className="sm:col-span-2"><textarea className="field min-h-[84px]" value={p.desc} onChange={(e) => set({ desc: e.target.value })} /></Field>
           <Field label="Size chart"><select className="field" value={p.chart || ''} onChange={(e) => set({ chart: e.target.value || null })}><option value="">No chart</option>{Object.entries(CHARTS).map(([id, c]) => <option key={id} value={id}>{c.title}</option>)}</select></Field>
@@ -123,6 +129,7 @@ function Editor({ draft, setDraft, onClose }) {
           <label className="flex items-center gap-3 font-semibold"><Toggle on={p.published} onChange={(v) => set({ published: v })} label="On the shop" />On the shop</label>
           <label className="flex items-center gap-3 font-semibold"><Toggle on={p.tags.includes('new')} onChange={(v) => set({ tags: v ? [...p.tags, 'new'] : p.tags.filter((t) => t !== 'new') })} label="New in" />Marked “New in”</label>
           <label className="flex items-center gap-3 font-semibold"><Toggle on={p.tags.includes('featured')} onChange={(v) => set({ tags: v ? [...p.tags, 'featured'] : p.tags.filter((t) => t !== 'featured') })} label="Our pick" />Our pick</label>
+          <label className="flex items-center gap-3 font-semibold"><Toggle on={p.tags.includes('trending')} onChange={(v) => set({ tags: v ? [...p.tags, 'trending'] : p.tags.filter((t) => t !== 'trending') })} label="Trending" />Trending</label>
         </div>
 
         <h3 className="mt-6 text-[15px] font-semibold">Colours and photos</h3>
@@ -178,7 +185,7 @@ function Editor({ draft, setDraft, onClose }) {
 export default function ProductsAdmin() {
   const products = useStore((s) => s.products), categories = useStore((s) => s.categories), patchProduct = useStore((s) => s.patchProduct);
   const [q, setQ] = useState(''); const [cat, setCat] = useState(''); const [draft, setDraft] = useState(null);
-  const list = useMemo(() => { const t = q.trim().toLowerCase(); return products.filter((p) => (!cat || p.categoryId === cat) && (!t || [p.name, p.si, p.brand, ...p.variants.map((v) => v.sku)].join(' ').toLowerCase().includes(t))); }, [products, q, cat]);
+  const list = useMemo(() => { const t = q.trim().toLowerCase(); return products.filter((p) => p.dept !== 'gift' && (!cat || p.categoryId === cat) && (!t || [p.name, p.si, p.brand, ...p.variants.map((v) => v.sku)].join(' ').toLowerCase().includes(t))); }, [products, q, cat]);
   return (
     <>
       <PageHead title="Products and stock" sub="Everything on the shop. Open a product to change its price, photos, 3D view and the stock of every size and colour.">

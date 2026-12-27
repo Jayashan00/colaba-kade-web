@@ -25,7 +25,7 @@ export const fmtLen = (cm, unit) => (unit === 'in' ? `${inch(cm)} in` : `${cm} c
 
 // One garment, built from its photographs, turned by dragging. Choosing a size stretches it by the size chart and
 // (with the ruler on) lays the chest or waist and the length on it as measuring lines.
-export default function Viewer3D({ product, color, size, className = '', compact = false, unit = 'cm', ruler = false }) {
+export default function Viewer3D({ product, color, size, className = '', compact = false, unit = 'cm', ruler = false, hang = false }) {
   const [view, setView] = useState('front'); const [snap, setSnap] = useState(0);
   const face = (v) => { setView(v); setSnap((n) => n + 1); };
   const [auto, setAuto] = useState(!ruler);
@@ -45,7 +45,8 @@ export default function Viewer3D({ product, color, size, className = '', compact
     if (row.len > 0) out.push({ kind: 'length', label: `Length ${fmtLen(row.len, unit)}` });
     return out;
   }, [measure, canMeasure, row, chart, unit]);
-  const items = useMemo(() => [{ id: 'g', ...src, sx, sy, lines }], [src.front, src.back, src.mode, sx, sy, lines]); // eslint-disable-line react-hooks/exhaustive-deps
+  // on the rack the garment hangs from its top edge, so every garment meets the hanger at the same height
+  const items = useMemo(() => [{ id: 'g', ...src, sx, sy, lines, ...(hang ? { anchor: 'top', y: 0.98, fit: { w: 1.75, h: 1.9 } } : {}) }], [src.front, src.back, src.mode, sx, sy, lines, hang]); // eslint-disable-line react-hooks/exhaustive-deps
   const B = ({ label, active, onClick, children }) => <button type="button" aria-label={label} title={label} aria-pressed={active} onClick={onClick} className={cls('grid h-9 w-9 place-items-center rounded-full border transition-colors', active ? 'border-ink bg-ink text-paper' : 'border-line bg-paper/95 text-ink hover:border-ink')}>{children}</button>;
 
   if (!gl) return <div className={cls('relative aspect-[4/5] bg-[#f4f4f4]', className)}><img src={c.cut?.front || c.front} alt={product.name} className="absolute inset-0 h-full w-full object-contain p-6" /><p className="absolute inset-x-0 bottom-3 bg-paper/80 py-1 text-center text-[13px] text-mute">The 3D view needs WebGL, which this browser has switched off.</p></div>;
@@ -58,6 +59,7 @@ export default function Viewer3D({ product, color, size, className = '', compact
         {measure && canMeasure ? <p className="inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1 text-[12px] font-medium shadow-card"><Ruler className="h-3.5 w-3.5" />Size {size}, measured on the garment</p>
           : !compact && <p className="inline-flex items-center gap-1.5 rounded-full bg-paper/90 px-3 py-1 text-[12px]"><Hand className="h-3.5 w-3.5" />Drag to turn</p>}
       </div>
+      {hang && <div className="pointer-events-none absolute inset-x-0 top-0" aria-hidden="true"><span className="absolute inset-x-0 top-[22px] h-[5px] bg-gradient-to-b from-[#d9d9d9] to-[#8f8f8f] shadow-[0_3px_5px_rgba(0,0,0,.2)]" /><span className="absolute left-1/2 top-[14px] h-[30px] w-[22px] -translate-x-1/2 rounded-t-full border-[3px] border-b-0 border-[#8a8a8a]" /><span className="absolute left-1/2 top-[42px] h-[26px] w-[3px] -translate-x-[11px] bg-[#8a8a8a]" /></div>}
       <div className="absolute right-3 top-3 flex flex-col gap-1.5">
         <B label="Turn by itself" active={auto && !measure} onClick={() => { setAuto((a) => !a || measure); setMeasure(false); }}><RotateCw className="h-4 w-4" /></B>
         <B label="Zoom in" onClick={() => setZoom((z) => Math.max(3, z - 0.6))}><ZoomIn className="h-4 w-4" /></B>

@@ -2,20 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Colours are variables so a season (Christmas, Avurudu, Vesak …) can re-dress the whole shop. */
+/* The shop's colours. Black and white, a red for offers, a navy for controls. */
 :root {
-  --ink: 17 17 17;
+  --ink: 13 13 13;
   --paper: 255 255 255;
-  --tag: 215 38 46;         /* sale red */
+  --tag: 212 56 46;         /* offer red */
   --tag-ink: 255 255 255;
-  --ribbon: 17 17 17;
+  --ribbon: 13 13 13;
   --ribbon-ink: 255 255 255;
+  --navy: 10 31 107;
 }
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; overflow-x: clip; }
   body { @apply bg-paper font-sans text-ink antialiased; font-size: 15px; line-height: 1.6; overflow-x: clip; }
-  h1, h2, h3 { font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+  h1, h2, h3 { font-weight: 700; letter-spacing: -0.015em; line-height: 1.18; }
   ::selection { background: rgb(var(--ink)); color: rgb(var(--paper)); }
   :focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 2px; }
   input, select, textarea { font: inherit; }
@@ -35,7 +36,12 @@
   .label { @apply mb-1.5 block text-[13px] font-medium; }
   .chip { @apply inline-flex items-center gap-1.5 border border-line px-2.5 py-1 text-[13px] font-medium; }
   .link { @apply underline decoration-1 underline-offset-4 hover:decoration-2; }
-  .sec-title { @apply text-center text-[22px] font-semibold sm:text-[26px]; }
+  .sec-title { @apply text-center text-[24px] font-bold sm:text-[30px]; }
+  .row-title { @apply text-[20px] font-extrabold uppercase sm:text-[24px]; letter-spacing: .06em; }
+  .glass { background: rgb(255 255 255 / .16); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); border: 1px solid rgb(255 255 255 / .22); }
+  .glass-dark { background: rgb(20 20 20 / .5); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid rgb(255 255 255 / .14); }
+  .round-btn { @apply grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/25 text-white transition-colors hover:bg-white hover:text-ink; }
+  .arrow-btn { @apply grid h-11 w-11 place-items-center rounded-full border border-navy bg-paper/80 text-navy transition-colors hover:bg-navy hover:text-white; }
 }
 
 @layer utilities {
@@ -58,14 +64,31 @@
 .range2 input::-webkit-slider-thumb { appearance: none; pointer-events: auto; width: 20px; height: 20px; border-radius: 50%; background: rgb(var(--ink)); border: 3px solid rgb(var(--paper)); box-shadow: 0 0 0 1px rgb(var(--ink)); cursor: grab; }
 .range2 input::-moz-range-thumb { pointer-events: auto; width: 14px; height: 14px; border-radius: 50%; background: rgb(var(--ink)); border: 3px solid rgb(var(--paper)); box-shadow: 0 0 0 1px rgb(var(--ink)); cursor: grab; }
 
-/* Swiper: dots and arrows in the shop's colours */
-.swiper { --swiper-theme-color: rgb(var(--ink)); --swiper-navigation-size: 20px; --swiper-pagination-bullet-inactive-color: #999; }
-.hero .swiper-pagination-bullet { background: #fff; opacity: .55; width: 9px; height: 9px; }
-.hero .swiper-pagination-bullet-active { opacity: 1; }
-.hero .swiper-button-prev, .hero .swiper-button-next { color: #fff; width: 44px; height: 44px; }
-.hero .swiper-button-prev:hover, .hero .swiper-button-next:hover { background: rgb(0 0 0 / .25); }
-.row-swiper .swiper-button-prev, .row-swiper .swiper-button-next { top: 38%; width: 40px; height: 40px; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / .15); border-radius: 999px; }
-.row-swiper .swiper-button-disabled { display: none; }
+/* Swiper: dots and arrows */
+.swiper { --swiper-theme-color: rgb(var(--navy)); --swiper-navigation-size: 18px; --swiper-pagination-bullet-inactive-color: rgb(var(--navy)); }
+.banner .swiper-pagination { bottom: 18px !important; }
+.banner .swiper-pagination-bullet { width: 13px; height: 13px; margin: 0 9px !important; background: rgb(var(--navy)); opacity: 1; border: 1.5px solid rgb(var(--navy)); }
+.banner .swiper-pagination-bullet-active { background: #fff; }
+.banner .swiper-button-prev, .banner .swiper-button-next { width: 44px; height: 44px; border-radius: 999px; border: 1.5px solid rgb(var(--navy)); color: rgb(var(--navy)); background: rgb(255 255 255 / .7); }
+.banner .swiper-button-prev { left: 26px; } .banner .swiper-button-next { right: 26px; }
+.banner .swiper-button-prev:hover, .banner .swiper-button-next:hover { background: rgb(var(--navy)); color: #fff; }
+.row-swiper .swiper-button-prev, .row-swiper .swiper-button-next { top: 36%; width: 42px; height: 42px; background: #fff; color: #111; border: 1px solid #ddd; box-shadow: 0 2px 10px rgb(0 0 0 / .12); border-radius: 999px; }
+.row-swiper .swiper-button-disabled { opacity: 0; pointer-events: none; }
+@media (max-width: 640px) { .row-swiper .swiper-button-prev, .row-swiper .swiper-button-next { display: none; } }
+@media (max-width: 640px) { .banner .swiper-button-prev, .banner .swiper-button-next { display: none; } .banner .swiper-pagination-bullet { width: 9px; height: 9px; margin: 0 5px !important; } }
+
+/* showcases */
+.stage3d { perspective: 1400px; perspective-origin: 50% 42%; }
+.stage3d * { transform-style: preserve-3d; }
+.floor-shadow { background: radial-gradient(ellipse at center, rgb(0 0 0 / .28), rgb(0 0 0 / 0) 68%); }
+.shelf-glass { background: linear-gradient(180deg, rgb(170 220 205 / .9), rgb(120 190 172 / .75)); box-shadow: 0 10px 14px -8px rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .8); }
+.dark .shelf-glass { background: linear-gradient(180deg, #f4f4f4, #bdbdbd); box-shadow: 0 12px 18px -8px rgb(0 0 0 / .8), inset 0 1px 0 #fff; }
+.shelf-item:hover .shelf-glass, .shelf-item:focus-visible .shelf-glass { background: linear-gradient(180deg, #ffb36b, #ff7a3d); box-shadow: 0 0 26px 2px rgb(255 122 61 / .65), inset 0 1px 0 rgb(255 255 255 / .8); }
+.price-tag { position: relative; display: inline-block; background: #f6efe0; color: #111; font-weight: 700; font-size: 11px; line-height: 1; padding: 5px 7px 4px; border-radius: 2px; box-shadow: 0 2px 4px rgb(0 0 0 / .25); }
+.price-tag::before { content: ''; position: absolute; left: 50%; top: -9px; width: 1px; height: 9px; background: #555; }
+.concrete { background: radial-gradient(120% 90% at 50% 0%, #f7f6f3 0%, #ebe9e4 55%, #dedbd4 100%); }
+.concrete.dark { background: radial-gradient(120% 90% at 50% 0%, #4a4a4a 0%, #2b2b2b 55%, #161616 100%); color: #fff; }
+.snowflake-layer { position: fixed; inset: 0; pointer-events: none; z-index: 35; }
 
 @media print {
   body * { visibility: hidden !important; }

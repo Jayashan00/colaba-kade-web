@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, Minus, Plus } from 'lucide-react';
 import { siWhatsapp, siFacebook, siInstagram, siTiktok, siVisa, siMastercard } from 'simple-icons';
-import { rs, cls } from '@/lib/format';
+import { rs, rs2, cls } from '@/lib/format';
 import { usePrice, useLockScroll, useEscape } from '@/lib/hooks';
 
 // official brand glyphs (Simple Icons), never hand-drawn lookalikes
@@ -14,8 +14,8 @@ export function Price({ product, className = '', big = false }) {
   const pr = usePrice(product); const per = product.unit === 'm' ? ' / m' : '';
   return (
     <span className={cls('inline-flex flex-wrap items-baseline gap-x-2 tabnum', className)}>
-      <span className={cls('font-semibold', big ? 'text-[28px] leading-none' : 'text-[15px]')}>{rs(pr.price)}<span className="text-[0.72em] font-normal text-mute">{per}</span></span>
-      {pr.was > 0 && <s className={cls('text-mute', big ? 'text-lg' : 'text-[13px]')}>{rs(pr.was)}</s>}
+      <span className={cls('font-bold', big ? 'text-[28px] leading-none' : 'text-[15px]')}>{rs2(pr.price)}<span className="text-[0.72em] font-normal text-mute">{per}</span></span>
+      {pr.was > 0 && <s className={cls('text-mute', big ? 'text-lg' : 'text-[13px]')}>{rs2(pr.was)}</s>}
     </span>
   );
 }

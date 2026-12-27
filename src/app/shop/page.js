@@ -60,13 +60,13 @@ function Shop() {
   const products = useStore((s) => s.products), categories = useStore((s) => s.categories), offers = useStore((s) => s.offers); const season = useSeason();
   const [sheet, setSheet] = useState(false);
   const num = (k) => (sp.get(k) ? Number(sp.get(k)) : null);
-  const f = { dept: sp.get('dept') || '', cats: list(sp.get('cat')), q: (sp.get('q') || '').trim(), offer: sp.get('offer') === '1', three: sp.get('3d') === '1', stock: sp.get('stock') === '1', sizes: list(sp.get('size')), colours: list(sp.get('colour')), min: num('min'), max: num('max'), sort: sp.get('sort') || 'featured' };
+  const f = { dept: sp.get('dept') || '', cats: list(sp.get('cat')), q: (sp.get('q') || '').trim(), offer: sp.get('offer') === '1', three: sp.get('3d') === '1', stock: sp.get('stock') === '1', sizes: list(sp.get('size')), colours: list(sp.get('colour')), min: num('min'), max: num('max'), sort: sp.get('sort') || 'featured', brand: sp.get('brand') || '' };
   const set = (patch) => { const n = new URLSearchParams(sp.toString()); Object.entries(patch).forEach(([k, v]) => { if (v === '' || v == null || v === false || (Array.isArray(v) && !v.length)) n.delete(k); else n.set(k, Array.isArray(v) ? v.join(',') : v === true ? '1' : String(v)); }); const qs = n.toString(); router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }); };
 
   const { shown, facets, bounds } = useMemo(() => {
     const words = f.q.toLowerCase().split(/\s+/).filter(Boolean);
     const priced = products.filter((p) => p.published).map((p) => ({ p, pr: priceOf(p, offers, season?.id) }));
-    const base = priced.filter(({ p }) => (!f.dept || p.dept === f.dept) && (!words.length || words.every((w) => [p.name, p.si, p.brand, p.material, categories.find((c) => c.id === p.categoryId)?.name, ...p.colors.map((c) => c.name)].join(' ').toLowerCase().includes(w))));
+    const base = priced.filter(({ p }) => (!f.dept || p.dept === f.dept) && (!f.brand || p.brand === f.brand) && (!words.length || words.every((w) => [p.name, p.si, p.brand, p.material, categories.find((c) => c.id === p.categoryId)?.name, ...p.colors.map((c) => c.name)].join(' ').toLowerCase().includes(w))));
     const catCount = {}; base.forEach(({ p }) => { catCount[p.categoryId] = (catCount[p.categoryId] || 0) + 1; });
     const inCat = base.filter(({ p }) => !f.cats.length || f.cats.includes(p.categoryId));
     const sizes = [...new Set(inCat.flatMap(({ p }) => p.sizes))].sort((a, b) => SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b));
@@ -74,12 +74,12 @@ function Shop() {
     const prices = inCat.map((x) => x.pr.price); const b = prices.length ? [Math.floor(Math.min(...prices) / 50) * 50, Math.ceil(Math.max(...prices) / 50) * 50] : [0, 0];
     let out = inCat.filter(({ p, pr }) => (!f.offer || pr.pct > 0) && (!f.three || p.model3d?.enabled) && (!f.stock || totalStock(p) > 0) && (f.min == null || pr.price >= f.min) && (f.max == null || pr.price <= f.max)
       && (!f.sizes.length || p.variants.some((v) => f.sizes.includes(v.size) && (!f.stock || v.stock > 0))) && (!f.colours.length || p.colors.some((c) => f.colours.includes(family(c.hex)))));
-    const by = { featured: (a, b2) => (b2.p.tags.includes('featured') ? 1 : 0) - (a.p.tags.includes('featured') ? 1 : 0) || b2.p.sold - a.p.sold, new: (a, b2) => (b2.p.tags.includes('new') ? 1 : 0) - (a.p.tags.includes('new') ? 1 : 0) || b2.p.createdAt - a.p.createdAt, low: (a, b2) => a.pr.price - b2.pr.price, high: (a, b2) => b2.pr.price - a.pr.price, popular: (a, b2) => b2.p.sold - a.p.sold }[f.sort] || (() => 0);
+    const by = { featured: (a, b2) => (b2.p.tags.includes('featured') ? 1 : 0) - (a.p.tags.includes('featured') ? 1 : 0) || b2.p.sold - a.p.sold, new: (a, b2) => b2.p.createdAt - a.p.createdAt, low: (a, b2) => a.pr.price - b2.pr.price, high: (a, b2) => b2.pr.price - a.pr.price, popular: (a, b2) => b2.p.sold - a.p.sold }[f.sort] || (() => 0);
     out = [...out].sort(by);
     return { shown: out.map((x) => x.p), bounds: b, facets: { cats: categories.filter((c) => catCount[c.id]).map((c) => ({ ...c, n: catCount[c.id] })), sizes, colours: FAMILIES.filter(([n]) => fam[n]).map(([n, hex]) => [n, hex, fam[n]]) } };
   }, [products, categories, offers, season, sp]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const title = f.q ? `“${f.q}”` : f.offer && !f.dept && !f.cats.length ? 'Offers' : f.cats.length === 1 ? categories.find((c) => c.id === f.cats[0])?.name : f.dept ? DEPTS.find((d) => d.id === f.dept)?.name : 'Everything in the shop';
+  const title = f.q ? `“${f.q}”` : f.brand ? f.brand : f.offer && !f.dept && !f.cats.length ? 'Offers' : f.cats.length === 1 ? categories.find((c) => c.id === f.cats[0])?.name : f.dept ? DEPTS.find((d) => d.id === f.dept)?.name : 'Everything in the shop';
   const chips = [
     ...f.cats.map((id) => [categories.find((c) => c.id === id)?.name, () => set({ cat: f.cats.filter((x) => x !== id) })]),
     ...f.sizes.map((s) => [`Size ${s}`, () => set({ size: f.sizes.filter((x) => x !== s) })]),
